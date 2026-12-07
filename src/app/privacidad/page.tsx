@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacidadPage() {
   return (
-    <LegalPage title="Política de privacidad" updatedAt="20 de agosto de 2026">
+    <LegalPage title="Política de privacidad" updatedAt="7 de diciembre de 2026">
       <h2>Quién es responsable de tus datos</h2>
       <p>
         <strong>Kalai Analytics</strong> es responsable de tus datos en Coach Data, Regatta RC y este sitio. Para
@@ -38,6 +38,18 @@ export default function PrivacidadPage() {
           y hora.
         </li>
         <li><strong>Preferencias:</strong> idioma, unidades de medida y tema (claro/oscuro).</li>
+        <li>
+          <strong>Foto de perfil (opcional):</strong> si elegís una de tu galería, la guardamos para mostrarla en tu
+          perfil. La app solo accede a la foto que elegís, no al resto de tu galería.
+        </li>
+        <li>
+          <strong>Cámara:</strong> se usa como mira para tomar marcaciones a las boyas y la dirección del viento. No
+          se toman ni se guardan fotos ni video.
+        </li>
+        <li>
+          <strong>Sensores de movimiento:</strong> para saber hacia dónde apunta el teléfono al tomar una
+          marcación. Se procesan en el dispositivo y no se guardan.
+        </li>
       </ul>
 
       <h2>Qué datos recolecta Regatta RC</h2>

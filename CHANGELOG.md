@@ -9,6 +9,18 @@ decisiones propias de esta app (código, deploy, diseño).
 
 ---
 
+## 2026-12-07 — Página de soporte y privacidad al día para la App Store
+
+- Nueva `/soporte` (contacto `info@kalai.com.ar`, cómo editar y borrar la
+  cuenta). Apple pide una "Support URL" con datos de contacto reales, y el
+  sitio no tenía ninguna.
+- `/privacidad` suma tres cosas que la app ya hacía y la política no
+  decía: la foto de perfil (opcional, de la galería), la cámara como mira
+  (no guarda fotos ni video) y los sensores de movimiento. Apple contrasta
+  la política con los permisos que pide la app.
+
+---
+
 ## 2026-09-02 — Asignación de barcos a declarantes (check-in, Fase 3)
 
 - **Qué se agregó**: `<AsignacionSection>` (de `kalai-checkin/staff`,
