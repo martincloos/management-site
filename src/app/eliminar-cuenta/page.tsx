@@ -92,7 +92,7 @@ export default function EliminarCuentaPage() {
       {step === 'otp' && (
         <form className="card" onSubmit={handleConfirmDelete}>
           <div className="subtitle">
-            Te mandamos un código de 6 dígitos a <strong>{email}</strong>. Ingresalo para confirmar el borrado de
+            Te mandamos un código por email a <strong>{email}</strong>. Ingresalo para confirmar el borrado de
             tu cuenta.
           </div>
           <div>
@@ -100,10 +100,11 @@ export default function EliminarCuentaPage() {
             <input
               className="input"
               value={otpCode}
-              onChange={(e) => setOtpCode(e.target.value)}
-              placeholder="123456"
+              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+              placeholder="12345678"
               inputMode="numeric"
-              maxLength={6}
+              maxLength={10}
+              autoComplete="one-time-code"
               autoFocus
               required
             />
