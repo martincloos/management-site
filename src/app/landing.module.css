@@ -1,0 +1,379 @@
+/* Landing (DESIGN.md, "Marketing"): campo azul plano con la vela, después blanco. */
+.hero {
+  background: var(--k-primary);
+  color: #fff;
+  overflow: hidden;
+}
+
+.header,
+.heroInner,
+.coach,
+.analysisInner,
+.others,
+.footerInner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.header :global(.brandMark),
+.header :global(.brandName) {
+  color: #fff;
+}
+
+.headerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #8fb0cf;
+  border-radius: var(--k-r-m);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.headerLink:hover {
+  background: #123f6d;
+}
+
+.hero :focus-visible {
+  outline-color: #fff;
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 32px;
+  height: 640px;
+}
+
+.heroText {
+  padding-top: 88px;
+}
+
+.heroText h1 {
+  font-size: clamp(38px, 5.2vw, 64px);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.heroText p {
+  font-size: 20px;
+  line-height: 1.45;
+  color: #d5e3ef;
+  max-width: 30em;
+  margin: 24px 0 32px;
+}
+
+.heroButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 24px;
+  background: #fff;
+  color: var(--k-tint);
+  border-radius: var(--k-r-m);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.heroButton:hover {
+  background: var(--k-wash);
+}
+
+.heroNote {
+  margin-top: 12px;
+  font-size: 15px;
+  color: #d5e3ef;
+}
+
+.heroArt {
+  position: relative;
+}
+
+/* La vela sale por abajo, detrás del celular */
+.heroSail {
+  position: absolute;
+  left: 60px;
+  top: -20px;
+  height: 900px;
+}
+
+.heroPhone {
+  position: absolute;
+  left: 0;
+  top: 150px;
+  width: 320px;
+  height: auto;
+  border: 7px solid var(--k-navy);
+  border-radius: 40px;
+}
+
+.coach {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 72px;
+  align-items: start;
+  padding-top: 96px;
+  padding-bottom: 96px;
+}
+
+.coach h2,
+.analysis h2 {
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.lead {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--k-dim);
+  margin: 16px 0 0;
+  text-wrap: pretty;
+}
+
+.list {
+  margin: 32px 0 0;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.list > div {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--k-line);
+}
+
+.list dt {
+  font-weight: 700;
+}
+
+.list dd {
+  margin: 0;
+  color: var(--k-dim);
+}
+
+.phones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.phones img {
+  width: 100%;
+  height: auto;
+  border: 5px solid var(--k-navy);
+  border-radius: 30px;
+}
+
+.phones img + img {
+  margin-top: 64px;
+}
+
+.analysis {
+  background: var(--k-wash);
+}
+
+.analysisInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 56px;
+  align-items: center;
+  padding-top: 80px;
+  padding-bottom: 80px;
+}
+
+.analysisText .lead {
+  margin-bottom: 8px;
+}
+
+.analysisShot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 8px solid var(--k-navy);
+  border-radius: 20px;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--k-tint);
+  font-size: 17px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.others {
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+.other {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 160px;
+  gap: 32px;
+  align-items: baseline;
+  padding: 28px 0;
+  border-top: 1px solid var(--k-line);
+}
+
+.other:last-child {
+  border-bottom: 1px solid var(--k-line);
+}
+
+.other h2 {
+  font-size: 24px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.other p {
+  margin: 0;
+  font-size: 17px;
+  color: var(--k-dim);
+}
+
+.other .textLink {
+  margin: 0;
+  justify-self: end;
+}
+
+.footer {
+  font-size: 15px;
+  color: var(--k-dim);
+}
+
+.footerInner {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  padding-bottom: 48px;
+  align-items: center;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.footerLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.footerLinks a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .heroInner {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    gap: 40px;
+  }
+
+  .heroText {
+    padding-top: 48px;
+  }
+
+  .heroText p {
+    font-size: 18px;
+  }
+
+  .heroArt {
+    height: 400px;
+  }
+
+  .heroSail {
+    left: 84px;
+    top: -10px;
+    height: 640px;
+  }
+
+  .heroPhone {
+    top: 70px;
+    width: 250px;
+    border-radius: 32px;
+  }
+
+  .coach,
+  .analysisInner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coach {
+    gap: 48px;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .phones {
+    gap: 12px;
+  }
+
+  .list > div {
+    grid-template-columns: 92px 1fr;
+  }
+
+  .phones img {
+    border-width: 4px;
+    border-radius: 22px;
+  }
+
+  .phones img + img {
+    margin-top: 40px;
+  }
+
+  .analysisInner {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  .analysisInner {
+    gap: 28px;
+  }
+
+  .analysisShot {
+    border-width: 4px;
+    border-radius: 12px;
+  }
+
+  .others {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .other {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .other .textLink {
+    justify-self: start;
+  }
+}

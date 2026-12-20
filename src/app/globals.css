@@ -1,13 +1,52 @@
+/*
+ * Tokens "Carta de regata": copia de ../design/tokens.css (repo principal).
+ * Guía: ../DESIGN.md. Solo tema de día: este sitio no tiene modo noche.
+ */
 :root {
-  --background: #fafafa;
-  --surface: #ffffff;
-  --border: #e5e7eb;
-  --foreground: #12181a;
-  --muted: #5c6663;
-  --accent: #0d9488;
-  --on-accent: #eafbf8;
-  --error: #dc2626;
-  --good: #2f8f5c;
+  /* Marca */
+  --k-navy: #0e1d33;      /* tinta y campos de marca */
+  --k-boya: #ff5b14;      /* naranja: lo que está vivo y las boyas (ver DESIGN.md, "Dónde va el naranja") */
+  --k-boya-ink: #c93e00;  /* avisos y errores (contraste AA sobre blanco) */
+  --k-primary: #17508a;   /* botón principal: azul de día, naranja de noche */
+  --k-on-primary: #ffffff;
+  --k-tint: #17508a;      /* links, íconos, pestaña activa, lo elegido; nunca naranja */
+  --k-on-tint: #ffffff;
+  --k-carta: #2f6f9f;     /* datos: viento, series */
+  --k-corriente: #0e1d33; /* flechas y barras de corriente */
+  --k-senal: #f5c400;     /* amarillo señal: solo dentro de Regatta RC */
+
+  /* Mapas */
+  --k-agua: #cfe2ec;
+  --k-tierra: #ece4cf;
+  --k-costa: #bfb291;
+
+  /* Amuras: SOLO para babor/estribor, nunca para error/éxito */
+  --k-babor: #d7263d;
+  --k-estribor: #0f9d58;
+
+  /* Neutros (tema de día) */
+  --k-bg: #ffffff;
+  --k-surface: #ffffff;
+  --k-wash: #eef4f8;      /* fondo de bandas y pistas de barras */
+  --k-line: #d9e1e8;
+  --k-ink: #0e1d33;
+  --k-dim: #4f5f73;
+  --k-faint: #66748a;
+
+  /* Tipografía */
+  --k-font: var(--font-barlow), "Helvetica Neue", Arial, sans-serif;
+  --k-font-num: var(--font-barlow-condensed), var(--font-barlow), "Arial Narrow", sans-serif;
+
+  /* Radios: chicos y con jerarquía, nunca "todo redondo" */
+  --k-r-s: 4px;   /* chips, pastillas de estado */
+  --k-r-m: 6px;   /* botones, inputs, tarjetas flotantes sobre el mapa */
+  --k-r-l: 10px;  /* hojas/paneles grandes */
+
+  /* Espaciado (múltiplos de 4) */
+  --k-s1: 4px; --k-s2: 8px; --k-s3: 12px; --k-s4: 16px; --k-s5: 24px; --k-s6: 32px; --k-s7: 48px;
+
+  /* Sombra única, solo para lo que flota sobre el mapa */
+  --k-float: 0 2px 10px rgba(14, 29, 51, 0.16);
 }
 
 html {
@@ -22,9 +61,12 @@ body {
 
 body {
   min-height: 100%;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  margin: 0;
+  color: var(--k-ink);
+  background: var(--k-bg);
+  font-family: var(--k-font);
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -36,78 +78,153 @@ a {
   color: inherit;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--k-tint);
+  outline-offset: 2px;
+}
+
+/* Encabezado de marca: velero + nombre */
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--k-tint);
+  text-decoration: none;
+}
+
+.brandName {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--k-ink);
+}
+
+.siteHeader {
+  border-bottom: 1px solid var(--k-line);
+}
+
+.siteHeaderInner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+}
+
+.siteHeaderInner .brandMark {
+  min-height: 44px;
+}
+
 .page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 56px 24px 96px;
+  padding: 40px 24px 96px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 40px;
+}
+
+/* Pantallas de un solo formulario: login, invitación, eliminar cuenta */
+.pageNarrow {
+  max-width: 448px;
+  padding-top: 56px;
+  gap: 24px;
 }
 
 .title {
   font-size: 28px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
 }
 
 .subtitle {
-  color: var(--muted);
+  color: var(--k-dim);
   font-size: 15px;
   line-height: 1.5;
 }
 
+/* Sección separada por una línea, sin caja ni sombra (DESIGN.md, "Forma y
+   layout"). Conserva el nombre .card porque lo usa el paquete kalai-checkin. */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 28px;
+  border-top: 2px solid var(--k-ink);
+  padding-top: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  box-shadow: 0 1px 2px rgba(18, 24, 26, 0.04);
+}
+
+.pageNarrow .card {
+  border-top: none;
+  padding-top: 0;
 }
 
 .sectionTitle {
-  font-size: 12px;
+  font-size: 20px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  line-height: 1.25;
+  color: var(--k-ink);
+}
+
+/* Subtítulo adentro de una sección: Sede, Invitaciones pendientes... */
+.subsectionTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--k-ink);
 }
 
 .label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--foreground);
+  color: var(--k-ink);
+  margin-bottom: 6px;
 }
 
 .input,
 .select {
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 11px 14px;
-  font-size: 15px;
-  color: var(--foreground);
+  background: var(--k-surface);
+  border: 1px solid #8695a6;
+  border-radius: var(--k-r-m);
+  padding: 10px 12px;
+  min-height: 46px;
+  font-size: 16px;
+  color: var(--k-ink);
   width: 100%;
+}
+
+.input::placeholder {
+  color: var(--k-faint);
 }
 
 .input:focus,
 .select:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--k-tint);
   outline-offset: 1px;
 }
 
 .button {
-  background: var(--accent);
-  border: none;
-  border-radius: 10px;
-  padding: 11px 20px;
-  font-size: 15px;
+  background: var(--k-primary);
+  border: 1px solid var(--k-primary);
+  border-radius: var(--k-r-m);
+  padding: 10px 20px;
+  min-height: 46px;
+  font-size: 16px;
   font-weight: 600;
-  color: var(--on-accent);
+  line-height: 24px;
+  color: var(--k-on-primary);
   cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #123f6d;
+  border-color: #123f6d;
 }
 
 .button:disabled {
@@ -117,28 +234,52 @@ a {
 
 .buttonSecondary {
   background: transparent;
-  border: 1px solid var(--border);
-  color: var(--foreground);
+  border: 1px solid #8695a6;
+  color: var(--k-ink);
+}
+
+.buttonSecondary:hover:not(:disabled) {
+  background: var(--k-wash);
+  border-color: #8695a6;
 }
 
 .error {
-  color: var(--error);
-  font-size: 14px;
+  color: var(--k-boya-ink);
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .success {
-  color: var(--good);
-  font-size: 14px;
+  color: var(--k-tint);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Aviso destacado: pago pendiente, evento bloqueado */
+.notice {
+  border-left: 4px solid var(--k-boya-ink);
+  padding: 4px 0 4px 16px;
+}
+
+.noticeTitle {
+  color: var(--k-boya-ink);
+  font-weight: 700;
 }
 
 .code {
-  font-family: ui-monospace, SFMono-Regular, monospace;
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 13px;
+  background: var(--k-wash);
+  border-radius: var(--k-r-s);
+  padding: 8px 12px;
+  font-size: 14px;
   word-break: break-all;
+}
+
+.figure {
+  font-family: var(--k-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .rowBetween {
@@ -152,9 +293,13 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 14px;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--k-line);
+  font-size: 16px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .memberRow:last-child {
@@ -163,16 +308,17 @@ a {
 
 .badge {
   display: inline-block;
-  font-size: 12px;
+  flex-shrink: 0;
+  font-size: 13px;
   font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--on-accent);
-  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: var(--k-r-s);
+  background: var(--k-wash);
+  color: var(--k-ink);
 }
 
 .link {
-  color: var(--accent);
-  font-size: 14px;
+  color: var(--k-tint);
+  font-size: 15px;
   font-weight: 600;
 }
