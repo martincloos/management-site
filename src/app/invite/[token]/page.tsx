@@ -73,9 +73,9 @@ export default function InvitePage() {
 
   if (state === 'signedOut') {
     return (
-      <div className="page" style={{ maxWidth: 400, paddingTop: 96 }}>
+      <div className="page pageNarrow">
         <div>
-          <div className="title">Kalai Analytics</div>
+          <div className="title">Tenés una invitación</div>
           <div className="subtitle">Iniciá sesión o creá tu cuenta para ver esta invitación.</div>
         </div>
         <button className="button" onClick={() => router.push('/login')}>
@@ -87,7 +87,7 @@ export default function InvitePage() {
 
   if (state === 'notFound') {
     return (
-      <div className="page" style={{ maxWidth: 400, paddingTop: 96 }}>
+      <div className="page pageNarrow">
         <div className="card">
           <div className="error">Esta invitación no existe, ya fue usada, o es para otra cuenta.</div>
         </div>
@@ -97,7 +97,7 @@ export default function InvitePage() {
 
   if (state === 'accepted') {
     return (
-      <div className="page" style={{ maxWidth: 400, paddingTop: 96 }}>
+      <div className="page pageNarrow">
         <div className="card">
           <div className="success">¡Listo! Ya formás parte de {invitation?.organizationName}.</div>
           <button className="button" onClick={() => router.push('/cuenta')}>
@@ -109,9 +109,9 @@ export default function InvitePage() {
   }
 
   return (
-    <div className="page" style={{ maxWidth: 400, paddingTop: 96 }}>
+    <div className="page pageNarrow">
       <div className="card">
-        <div className="title" style={{ fontSize: 20 }}>
+        <div className="title" style={{ fontSize: 22 }}>
           Invitación a {invitation?.organizationName}
         </div>
         <div className="subtitle">

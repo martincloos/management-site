@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 
 type Step = 'email' | 'otp' | 'done'
@@ -59,10 +58,9 @@ export default function EliminarCuentaPage() {
   }
 
   return (
-    <div className="page" style={{ maxWidth: 480, paddingTop: 64 }}>
+    <div className="page pageNarrow">
       <div>
-        <Link href="/" className="link">← Kalai Analytics</Link>
-        <div className="title" style={{ marginTop: 16 }}>Eliminar tu cuenta</div>
+        <div className="title">Eliminar tu cuenta</div>
         <div className="subtitle" style={{ marginTop: 4 }}>
           Esto borra para siempre tu cuenta de Coach Data, tus sesiones y todas tus mediciones. No se puede
           deshacer.

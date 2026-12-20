@@ -47,6 +47,11 @@
 
   /* Sombra única, solo para lo que flota sobre el mapa */
   --k-float: 0 2px 10px rgba(14, 29, 51, 0.16);
+
+  /* Nombres viejos que todavía usa el paquete kalai-checkin (estilos en línea).
+     --error solo pinta el link "Eliminar": va en tinta, como todo lo de borrar. */
+  --muted: var(--k-dim);
+  --error: var(--k-ink);
 }
 
 html {
@@ -321,4 +326,34 @@ textarea {
   color: var(--k-tint);
   font-size: 15px;
   font-weight: 600;
+}
+
+/* Botones con aspecto de link (+ Agregar, Copiar link, Cancelar) */
+button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 44px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+a.link {
+  text-underline-offset: 3px;
+}
+
+/* Campos lado a lado; en celular se apilan */
+.fieldRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.fieldRow > * {
+  flex: 1 1 160px !important;
+  min-width: 0;
+}
+
+.title + .subtitle {
+  margin-top: 6px;
 }

@@ -393,7 +393,7 @@ export default function EventPage() {
 
   if (state === 'notFound' || !event) {
     return (
-      <div className="page" style={{ maxWidth: 400, paddingTop: 96 }}>
+      <div className="page pageNarrow">
         <div className="card">
           <div className="error">No pertenecés a este evento, o no existe.</div>
         </div>
@@ -413,17 +413,17 @@ export default function EventPage() {
       </div>
 
       {isLocked && isEventAdmin && (
-        <div className="card" style={{ borderColor: 'var(--error)' }}>
-          <div style={{ color: 'var(--error)', fontWeight: 700 }}>Evento bloqueado por falta de pago</div>
+        <div className="notice">
+          <div className="noticeTitle">Evento bloqueado por falta de pago</div>
           <div className="subtitle">
-            Faltan {PAYMENT_LOCK_DAYS} días o menos para el evento y el pago sigue pendiente — quedó en solo
+            Faltan {PAYMENT_LOCK_DAYS} días o menos para el evento y el pago sigue pendiente, así que quedó en solo
             lectura. Escribinos para regularizarlo.
           </div>
         </div>
       )}
       {!isLocked && showPaymentWarning && isEventAdmin && (
-        <div className="card" style={{ borderColor: '#d97706' }}>
-          <div style={{ color: '#d97706', fontWeight: 700 }}>Pago pendiente</div>
+        <div className="notice">
+          <div className="noticeTitle">Pago pendiente</div>
           <div className="subtitle">
             Faltan {daysToStart} días para el evento. A los {PAYMENT_LOCK_DAYS} días o menos sin pago, el evento se
             bloquea. Escribinos para coordinar el pago.
@@ -447,7 +447,7 @@ export default function EventPage() {
                 <div className="label">Descripción</div>
                 <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} />
               </div>
-              <div style={{ display: 'flex', gap: 16 }}>
+              <div className="fieldRow">
                 <div style={{ flex: 1 }}>
                   <div className="label">Desde</div>
                   <input className="input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
@@ -458,7 +458,7 @@ export default function EventPage() {
                 </div>
               </div>
 
-              <div className="sectionTitle">Sede</div>
+              <div className="subsectionTitle">Sede</div>
               <div>
                 <div className="label">Club / lugar</div>
                 <input className="input" value={venueName} onChange={(e) => setVenueName(e.target.value)} />
@@ -467,7 +467,7 @@ export default function EventPage() {
                 <div className="label">Dirección</div>
                 <input className="input" value={venueAddress} onChange={(e) => setVenueAddress(e.target.value)} />
               </div>
-              <div style={{ display: 'flex', gap: 16 }}>
+              <div className="fieldRow">
                 <div style={{ flex: 1 }}>
                   <div className="label">Ciudad</div>
                   <input className="input" value={venueCity} onChange={(e) => setVenueCity(e.target.value)} />
@@ -478,8 +478,8 @@ export default function EventPage() {
                 </div>
               </div>
 
-              <div className="sectionTitle">Escala del evento</div>
-              <div style={{ display: 'flex', gap: 16 }}>
+              <div className="subsectionTitle">Escala del evento</div>
+              <div className="fieldRow">
                 <div style={{ flex: 1 }}>
                   <div className="label">Clases</div>
                   <input className="input" type="number" min="0" value={numClasses} onChange={(e) => setNumClasses(e.target.value)} />
@@ -518,7 +518,7 @@ export default function EventPage() {
             {event.description && <div className="subtitle">{event.description}</div>}
             {(event.start_date || event.end_date) && (
               <div className="subtitle">
-                {event.start_date ?? '?'} — {event.end_date ?? '?'}
+                {event.start_date ?? '?'} al {event.end_date ?? '?'}
               </div>
             )}
             {event.venue_name && (
@@ -537,10 +537,10 @@ export default function EventPage() {
           <div className="subtitle">
             {days} día{days === 1 ? '' : 's'} · USD 0.3/participante/día + USD 5/cancha/día
           </div>
-          <div style={{ fontSize: 24, fontWeight: 700 }}>
+          <div className="figure">
             USD {budgetUsd.toLocaleString('es-AR')}
             {arsRate && (
-              <span style={{ fontSize: 15, fontWeight: 400, color: 'var(--muted)' }}>
+              <span style={{ fontFamily: 'var(--k-font)', fontSize: 15, fontWeight: 400, color: 'var(--k-dim)' }}>
                 {' '}
                 ≈ ARS {Math.round(budgetUsd * arsRate.venta).toLocaleString('es-AR')} (oficial hoy)
               </span>
@@ -548,7 +548,7 @@ export default function EventPage() {
           </div>
           <div className="memberRow" style={{ borderBottom: 'none', paddingTop: 4 }}>
             <span>Estado</span>
-            <span className="badge" style={event.paid ? {} : { background: '#fef3c7', color: '#92400e' }}>
+            <span className="badge" style={event.paid ? {} : { color: 'var(--k-boya-ink)' }}>
               {event.paid ? 'Pagado' : 'Pendiente de pago'}
             </span>
           </div>
@@ -564,7 +564,7 @@ export default function EventPage() {
             </a>
           )}
           {overageCount > 0 && (
-            <div style={{ background: '#fef3c7', borderRadius: 10, padding: 16, fontSize: 14, color: '#92400e' }}>
+            <div className="notice">
               Tenés {entrantsCount} participantes cargados, {overageCount} más de los {event.expected_participants}{' '}
               pagados. Diferencia estimada: USD {overageUsd.toLocaleString('es-AR')}.
             </div>
@@ -582,7 +582,7 @@ export default function EventPage() {
           members.map((m) => {
             const expanded = expandedMemberId === m.user_id
             return (
-              <div key={m.user_id} style={{ borderBottom: '1px solid var(--border)' }}>
+              <div key={m.user_id} style={{ borderBottom: '1px solid var(--k-line)' }}>
                 <div
                   className="memberRow"
                   style={{ borderBottom: 'none', cursor: isEventAdmin ? 'pointer' : 'default' }}
@@ -610,7 +610,6 @@ export default function EventPage() {
                     {errorMsg && <div className="error">{errorMsg}</div>}
                     <button
                       className="button buttonSecondary"
-                      style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
                       onClick={() => handleRemoveMember(m.user_id)}
                     >
                       Quitar del evento
@@ -626,13 +625,13 @@ export default function EventPage() {
 
         {invitations && invitations.length > 0 && (
           <>
-            <div className="sectionTitle" style={{ marginTop: 8 }}>
+            <div className="subsectionTitle">
               Invitaciones pendientes
             </div>
             {invitations.map((inv) => {
               const expanded = expandedInviteId === inv.id
               return (
-                <div key={inv.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                <div key={inv.id} style={{ borderBottom: '1px solid var(--k-line)' }}>
                   <div
                     className="memberRow"
                     style={{ borderBottom: 'none', cursor: 'pointer' }}
@@ -654,7 +653,7 @@ export default function EventPage() {
                         </button>
                         <button
                           className="link"
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--error)' }}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--k-ink)' }}
                           onClick={() => handleRevokeInvitation(inv.id)}
                         >
                           Cancelar invitación
@@ -670,7 +669,7 @@ export default function EventPage() {
 
         {isEventAdmin && !isLocked && (
           <form onSubmit={handleInvite} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
-            <div className="sectionTitle">Invitar miembro</div>
+            <div className="subsectionTitle">Invitar miembro</div>
             <div>
               <div className="label">Email</div>
               <input
@@ -781,8 +780,8 @@ export default function EventPage() {
       </div>
 
       {isFounder && (
-        <div className="card" style={{ borderColor: 'var(--error)' }}>
-          <div className="sectionTitle" style={{ color: 'var(--error)' }}>
+        <div className="card">
+          <div className="sectionTitle">
             Zona de peligro
           </div>
           {finished ? (
@@ -790,8 +789,7 @@ export default function EventPage() {
               <div className="subtitle">Este evento ya finalizó. Se puede borrar en forma definitiva.</div>
               {lifecycleError && <div className="error">{lifecycleError}</div>}
               <button
-                className="button"
-                style={{ background: 'var(--error)' }}
+                className="button buttonSecondary"
                 onClick={handleDeleteEvent}
                 disabled={lifecycleSaving}
               >
@@ -801,7 +799,7 @@ export default function EventPage() {
           ) : event.paid ? (
             <>
               <div className="subtitle">
-                Este evento ya está pago — no se puede borrar mientras esté vigente. Lo podés sacar de tu listado
+                Este evento ya está pago y no se puede borrar mientras esté vigente. Lo podés sacar de tu listado
                 (sigue existiendo normal para el resto de los miembros) y se borra solo cuando finalice.
               </div>
               {lifecycleError && <div className="error">{lifecycleError}</div>}
@@ -811,11 +809,10 @@ export default function EventPage() {
             </>
           ) : (
             <>
-              <div className="subtitle">Este evento todavía no está pago — se puede borrar en cualquier momento.</div>
+              <div className="subtitle">Este evento todavía no está pago: se puede borrar en cualquier momento.</div>
               {lifecycleError && <div className="error">{lifecycleError}</div>}
               <button
-                className="button"
-                style={{ background: 'var(--error)' }}
+                className="button buttonSecondary"
                 onClick={handleDeleteEvent}
                 disabled={lifecycleSaving}
               >

@@ -122,7 +122,7 @@ export default function PerfilPage() {
       </div>
 
       <div>
-        <div className="title" style={{ fontSize: 22 }}>
+        <div className="title">
           Información personal
         </div>
       </div>
@@ -134,7 +134,7 @@ export default function PerfilPage() {
             <img
               src={avatarUrl}
               alt="Foto de perfil"
-              style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border)' }}
+              style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--k-line)' }}
             />
           ) : (
             <div
@@ -142,11 +142,11 @@ export default function PerfilPage() {
                 width: 64,
                 height: 64,
                 borderRadius: '50%',
-                background: 'var(--on-accent)',
+                background: 'var(--k-wash)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--accent)',
+                color: 'var(--k-tint)',
                 fontWeight: 700,
               }}
             >
@@ -181,7 +181,7 @@ export default function PerfilPage() {
       <div className="card">
         <div className="sectionTitle">Medios de pago</div>
         <div className="subtitle">
-          Kalai no guarda tarjetas ni medios de pago propios — se gestionan directamente en Mercado Pago o Lemon
+          Kalai no guarda tarjetas ni medios de pago propios: se gestionan directamente en Mercado Pago o Lemon
           Squeezy al momento de suscribirte a un producto.
         </div>
       </div>

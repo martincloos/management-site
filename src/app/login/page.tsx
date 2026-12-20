@@ -43,9 +43,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="page" style={{ maxWidth: 400, paddingTop: 96 }}>
+    <div className="page pageNarrow">
       <div>
-        <div className="title">Kalai Analytics</div>
+        <div className="title">{mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}</div>
         <div className="subtitle">
           {mode === 'login' ? 'Ingresá con tu cuenta de Kalai.' : 'Creá tu cuenta de Kalai.'}
         </div>

@@ -233,7 +233,7 @@ export default function PersonalPage() {
     const token = sessionData.session?.access_token
     if (!token) {
       setCheckoutLoading(false)
-      setCheckoutError('Tu sesión expiró — recargá la página e intentá de nuevo.')
+      setCheckoutError('Tu sesión expiró. Recargá la página e intentá de nuevo.')
       return
     }
 
@@ -360,8 +360,7 @@ export default function PersonalPage() {
     <div className="page">
       <div className="rowBetween">
         <div>
-          <div className="title">Kalai Analytics</div>
-          <div className="subtitle">Tu cuenta.</div>
+          <div className="title">Tu cuenta</div>
         </div>
         <button className="button buttonSecondary" onClick={handleSignOut}>
           Cerrar sesión
@@ -402,7 +401,7 @@ export default function PersonalPage() {
 
         {checkoutSuccessBanner && (
           <div className="success" style={{ marginTop: 8 }}>
-            ¡Gracias! Estamos confirmando tu pago con Mercado Pago — puede tardar unos segundos en reflejarse acá.
+            ¡Gracias! Estamos confirmando tu pago con Mercado Pago. Puede tardar unos segundos en reflejarse acá.
           </div>
         )}
 
@@ -418,7 +417,7 @@ export default function PersonalPage() {
 
         {addSubscriptionOpen && selectedProduct && (
           <form onSubmit={handleCheckout} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
-            <div className="sectionTitle">{PRODUCT_LABELS[selectedProduct]} Pro</div>
+            <div className="subsectionTitle">{PRODUCT_LABELS[selectedProduct]} Pro</div>
 
             <div style={{ display: 'flex', gap: 8 }}>
               <button
@@ -438,7 +437,7 @@ export default function PersonalPage() {
             </div>
 
             <div>
-              <div style={{ fontSize: 22, fontWeight: 700 }}>
+              <div className="figure">
                 ARS {PRICES[selectedProduct][selectedCycle].ars.toLocaleString('es-AR')}
                 {selectedCycle === 'annual' ? '/año' : '/mes'}
               </div>
@@ -491,7 +490,7 @@ export default function PersonalPage() {
 
         {pendingInvitations.length > 0 && (
           <>
-            <div className="sectionTitle" style={{ marginTop: 8 }}>
+            <div className="subsectionTitle">
               Invitaciones pendientes
             </div>
             {pendingInvitations.map((inv) => (
@@ -568,7 +567,7 @@ export default function PersonalPage() {
               )}
               {past.length > 0 && (
                 <>
-                  <div className="sectionTitle" style={{ marginTop: 8 }}>
+                  <div className="subsectionTitle">
                     Eventos pasados
                   </div>
                   {past.map((ev) => (
@@ -585,7 +584,7 @@ export default function PersonalPage() {
 
         {pendingEventInvitations.length > 0 && (
           <>
-            <div className="sectionTitle" style={{ marginTop: 8 }}>
+            <div className="subsectionTitle">
               Invitaciones pendientes
             </div>
             {pendingEventInvitations.map((inv) => (
@@ -607,7 +606,7 @@ export default function PersonalPage() {
               <div className="label">Descripción</div>
               <input className="input" value={eventDescription} onChange={(e) => setEventDescription(e.target.value)} />
             </div>
-            <div style={{ display: 'flex', gap: 16 }}>
+            <div className="fieldRow">
               <div style={{ flex: 1 }}>
                 <div className="label">Desde</div>
                 <input className="input" type="date" value={eventStart} onChange={(e) => setEventStart(e.target.value)} />
@@ -618,7 +617,7 @@ export default function PersonalPage() {
               </div>
             </div>
 
-            <div className="sectionTitle">Sede</div>
+            <div className="subsectionTitle">Sede</div>
             <div>
               <div className="label">Club / lugar</div>
               <input className="input" value={venueName} onChange={(e) => setVenueName(e.target.value)} />
@@ -627,7 +626,7 @@ export default function PersonalPage() {
               <div className="label">Dirección</div>
               <input className="input" value={venueAddress} onChange={(e) => setVenueAddress(e.target.value)} />
             </div>
-            <div style={{ display: 'flex', gap: 16 }}>
+            <div className="fieldRow">
               <div style={{ flex: 1 }}>
                 <div className="label">Ciudad</div>
                 <input className="input" value={venueCity} onChange={(e) => setVenueCity(e.target.value)} />
@@ -638,8 +637,8 @@ export default function PersonalPage() {
               </div>
             </div>
 
-            <div className="sectionTitle">Escala del evento</div>
-            <div style={{ display: 'flex', gap: 16 }}>
+            <div className="subsectionTitle">Escala del evento</div>
+            <div className="fieldRow">
               <div style={{ flex: 1 }}>
                 <div className="label">Clases</div>
                 <input
@@ -673,15 +672,15 @@ export default function PersonalPage() {
             </div>
 
             {(expectedParticipants || numRaceCourses) && (
-              <div style={{ background: 'var(--background)', borderRadius: 10, padding: 16, fontSize: 14 }}>
+              <div style={{ background: 'var(--k-wash)', borderRadius: 'var(--k-r-l)', padding: 16, fontSize: 15 }}>
                 <div style={{ fontWeight: 700, marginBottom: 4 }}>Presupuesto estimado</div>
                 <div className="subtitle">
                   {previewDays} día{previewDays === 1 ? '' : 's'} · USD 0.3/participante/día + USD 5/cancha/día
                 </div>
-                <div style={{ fontSize: 20, fontWeight: 700, marginTop: 8 }}>
+                <div className="figure" style={{ fontSize: 28, marginTop: 8 }}>
                   USD {previewBudgetUsd.toLocaleString('es-AR')}
                   {arsRate && (
-                    <span style={{ fontSize: 14, fontWeight: 400, color: 'var(--muted)' }}>
+                    <span style={{ fontFamily: 'var(--k-font)', fontSize: 14, fontWeight: 400, color: 'var(--k-dim)' }}>
                       {' '}
                       ≈ ARS {Math.round(previewBudgetUsd * arsRate.venta).toLocaleString('es-AR')} (tipo de cambio
                       oficial de hoy)
@@ -717,7 +716,7 @@ export default function PersonalPage() {
         </div>
         <div className="subtitle">
           Mapa y línea de tiempo de tus sesiones: viento, corriente, recorrido y laylines
-          {!pro && ' — disponible solo con Coach Data Pro'}.
+          {!pro && ', disponible solo con Coach Data Pro'}.
         </div>
         <a
           className="button"

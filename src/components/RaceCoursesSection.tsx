@@ -183,7 +183,7 @@ export default function RaceCoursesSection({
 
           {canEdit && !locked && (
             <form onSubmit={handleAddCourse} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
-              <div className="sectionTitle">Nueva cancha</div>
+              <div className="subsectionTitle">Nueva cancha</div>
               <div style={{ display: 'flex', gap: 12 }}>
                 <select className="select" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ flex: 1 }}>
                   {classes.map((c) => (

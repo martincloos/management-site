@@ -221,7 +221,7 @@ export default function RosterSection({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <div style={{ fontSize: 13, color: 'var(--muted)' }}>
+          <div style={{ fontSize: 13, color: 'var(--k-dim)' }}>
             {filtered.length} de {rows.length}
           </div>
           <div style={{ maxHeight: 360, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
@@ -229,7 +229,7 @@ export default function RosterSection({
               <div key={r.id} className="memberRow">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span style={{ fontWeight: 600 }}>{r.full_name}</span>
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  <span style={{ fontSize: 12, color: 'var(--k-dim)' }}>
                     {fields
                       .filter((f) => f.key !== 'full_name' && r[f.key])
                       .map((f) => r[f.key])
@@ -239,7 +239,7 @@ export default function RosterSection({
                 {canEdit && !locked && (
                   <button
                     className="link"
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--error)' }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--k-ink)' }}
                     onClick={() => handleDelete(r.id)}
                   >
                     Eliminar

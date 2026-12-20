@@ -268,7 +268,7 @@ export default function OrganizationPage() {
     e.preventDefault()
     if (!org || !transferTargetId) return
     const targetEmail = members?.find((m) => m.user_id === transferTargetId)?.email
-    if (!window.confirm(`¿Transferir la administración principal a ${targetEmail}? No vas a poder deshacerlo vos mismo — la otra persona pasaría a ser quien puede transferirla de nuevo.`)) {
+    if (!window.confirm(`¿Transferir la administración principal a ${targetEmail}? No vas a poder deshacerlo vos mismo: la otra persona pasaría a ser quien puede transferirla de nuevo.`)) {
       return
     }
     setErrorMsg(null)
@@ -296,7 +296,7 @@ export default function OrganizationPage() {
 
   if (state === 'notFound' || !org) {
     return (
-      <div className="page" style={{ maxWidth: 400, paddingTop: 96 }}>
+      <div className="page pageNarrow">
         <div className="card">
           <div className="error">No pertenecés a esta organización, o no existe.</div>
         </div>
@@ -374,7 +374,7 @@ export default function OrganizationPage() {
             const memberIsFounder = m.user_id === org.admin_user_id
             const canEditThisRow = isAdmin && !memberIsFounder
             return (
-              <div key={m.user_id} style={{ borderBottom: '1px solid var(--border)' }}>
+              <div key={m.user_id} style={{ borderBottom: '1px solid var(--k-line)' }}>
                 <div
                   className="memberRow"
                   style={{ borderBottom: 'none', cursor: canEditThisRow ? 'pointer' : 'default' }}
@@ -405,7 +405,6 @@ export default function OrganizationPage() {
                     {errorMsg && <div className="error">{errorMsg}</div>}
                     <button
                       className="button buttonSecondary"
-                      style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
                       onClick={() => handleRemoveMember(m.user_id)}
                     >
                       Quitar de la organización
@@ -421,13 +420,13 @@ export default function OrganizationPage() {
 
         {invitations && invitations.length > 0 && (
           <>
-            <div className="sectionTitle" style={{ marginTop: 8 }}>
+            <div className="subsectionTitle">
               Invitaciones pendientes
             </div>
             {invitations.map((inv) => {
               const expanded = expandedInviteId === inv.id
               return (
-                <div key={inv.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                <div key={inv.id} style={{ borderBottom: '1px solid var(--k-line)' }}>
                   <div
                     className="memberRow"
                     style={{ borderBottom: 'none', cursor: 'pointer' }}
@@ -449,7 +448,7 @@ export default function OrganizationPage() {
                         </button>
                         <button
                           className="link"
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--error)' }}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--k-ink)' }}
                           onClick={() => handleRevokeInvitation(inv.id)}
                         >
                           Cancelar invitación
@@ -465,7 +464,7 @@ export default function OrganizationPage() {
 
         {isAdmin && (
           <form onSubmit={handleInvite} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
-            <div className="sectionTitle">Invitar miembro</div>
+            <div className="subsectionTitle">Invitar miembro</div>
             <div>
               <div className="label">Email</div>
               <input
@@ -499,7 +498,7 @@ export default function OrganizationPage() {
           <div className="sectionTitle">Transferir administración principal</div>
           <div className="subtitle">
             Sos el admin fundador: solo vos podés borrar la organización, y nadie puede sacarte de admin. Si querés
-            dejarle esa responsabilidad a otra persona, elegila acá — vos vas a seguir siendo admin, pero dejás de
+            dejarle esa responsabilidad a otra persona, elegila acá. Vas a seguir siendo admin, pero dejás de
             ser el fundador.
           </div>
           <div>
@@ -540,7 +539,7 @@ export default function OrganizationPage() {
               <span>{ev.name}</span>
               <span className="subtitle">
                 {ev.start_date ?? ''}
-                {ev.end_date && ev.end_date !== ev.start_date ? ` — ${ev.end_date}` : ''}
+                {ev.end_date && ev.end_date !== ev.start_date ? ` al ${ev.end_date}` : ''}
               </span>
             </Link>
           ))
@@ -558,7 +557,7 @@ export default function OrganizationPage() {
               <div className="label">Descripción</div>
               <input className="input" value={eventDescription} onChange={(e) => setEventDescription(e.target.value)} />
             </div>
-            <div style={{ display: 'flex', gap: 16 }}>
+            <div className="fieldRow">
               <div style={{ flex: 1 }}>
                 <div className="label">Desde</div>
                 <input className="input" type="date" value={eventStart} onChange={(e) => setEventStart(e.target.value)} />
