@@ -67,8 +67,7 @@ pnpm typecheck
 ## Alcance actual (MVP) vs. futuro
 
 **Hoy**: crear/ver organización propia, invitar entrenadores por email
-(link para copiar y mandar a mano — sin envío automático de mail
-todavía), aceptar invitación.
+(el mail sale solo con `RESEND_API_KEY`; sin ella, link para copiar), aceptar invitación.
 
 **Ya no está fuera de alcance**: el módulo de check-in (`event_entrants`,
 `checkin_windows`, etc. — schema `kalai` en `coach-data`, no en Regatta RC)
@@ -78,8 +77,7 @@ bloqueado por un CSV real de inscriptos del club para las fases de import
 (Fase 5).
 
 **Explícitamente fuera de alcance por ahora** (no construir sin que el
-usuario lo pida): entitlements/billing por organización, envío de mail
-transaccional para invitaciones, páginas de marketing (quiénes somos/precios/fotos).
+usuario lo pida): entitlements/billing por organización, páginas de marketing (quiénes somos/precios/fotos).
 
 ## Seguridad
 
