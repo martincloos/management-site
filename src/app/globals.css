@@ -703,6 +703,8 @@ a.link {
   text-align: right;
 }
 
+.listTitle .button { white-space: nowrap; }
+
 .listTitle {
   display: flex;
   align-items: center;
@@ -791,10 +793,10 @@ a.link {
   .heroDates { font-size: 20px; }
   .tabs { gap: 20px; }
   .tabPanel { padding-top: 24px; gap: 32px; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: none; }
+  .stat { border-bottom: 1px solid var(--k-line); }
   .stat + .stat { border-left: none; padding-left: 0; }
   .stat:nth-child(even) { border-left: 1px solid var(--k-line); padding-left: 16px; }
-  .stat:nth-child(n + 3) { border-top: 1px solid var(--k-line); }
   .statValue { font-size: 40px; }
   .eventRow { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; }
   .eventRow .logo-s { width: 44px; height: 44px; }
