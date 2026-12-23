@@ -28,6 +28,20 @@ export async function POST(req: NextRequest) {
     .maybeSingle()
   if (!coach?.email) return NextResponse.json({ error: 'El entrenador no tiene email' }, { status: 400 })
 
+  // La sección Eventos de Coach Data dura lo que dura el evento: sin fechas
+  // cargadas no se puede invitar.
+  const { data: ev } = await db
+    .from('events')
+    .select('name, start_date, end_date')
+    .eq('id', coach.event_id)
+    .maybeSingle()
+  if (!ev?.start_date || !ev?.end_date) {
+    return NextResponse.json(
+      { error: 'Antes de invitar, cargá el día de inicio y de fin del evento en Configuración.' },
+      { status: 400 },
+    )
+  }
+
   // Marcar primero: si la RLS no deja escribir, tampoco puede mandar el mail.
   const { data: marked } = await db
     .from('event_coaches')
@@ -38,8 +52,7 @@ export async function POST(req: NextRequest) {
 
   const base = process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin
   const link = `${base.replace(/\/$/, '')}/entrenador/${coach.invite_token}`
-  const { data: ev } = await db.from('events').select('name').eq('id', coach.event_id).maybeSingle()
-  const eventName = ev?.name ?? 'el evento'
+  const eventName = ev.name
   const subject = `Tu acreditación en ${eventName}`
   const text = [
     `Hola ${coach.full_name}:`,
