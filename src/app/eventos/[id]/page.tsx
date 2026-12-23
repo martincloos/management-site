@@ -21,7 +21,7 @@ import {
   PAYMENT_WARNING_DAYS,
   type OfficialRate,
 } from '@/lib/budget'
-import RosterSection from '@/components/RosterSection'
+import EventList from '@/components/EventList'
 import { EntityLogo } from '@/components/EntityLogo'
 import { Tabs, Soon, useHashTab } from '@/components/Tabs'
 import { formatDateRange } from '@/lib/dates'
@@ -52,54 +52,6 @@ interface EventRow {
 const EVENT_TABS = ['resumen', 'administracion', 'roles', 'jueces', 'notice', 'configuracion']
 
 type AdminSection = 'checkin' | 'acreditacion' | 'cambios' | 'inscriptos' | 'entrenadores'
-
-const PARTICIPANT_FIELDS = [
-  { key: 'full_name', label: 'Nombre completo', required: true },
-  { key: 'class', label: 'Clase' },
-  { key: 'club', label: 'Club' },
-  { key: 'sail_number', label: 'Vela' },
-  { key: 'dni', label: 'DNI' },
-  { key: 'birth_date', label: 'Fecha de nacimiento', type: 'date' as const },
-  { key: 'nationality', label: 'Nacionalidad' },
-  { key: 'fleet', label: 'Flota / color' },
-  { key: 'boat_group', label: 'Grupo de embarcación' },
-  { key: 'crew_role', label: 'Rol (timonel/tripulante)' },
-  { key: 'notes', label: 'Notas' },
-]
-
-const PARTICIPANT_ALIASES: Record<string, string[]> = {
-  full_name: ['timonel', 'nombre', 'apellido y nombre', 'nombre completo', 'navegante'],
-  class: ['clase', 'class'],
-  club: ['club'],
-  sail_number: ['vela', 'nº vela', 'numero de vela', 'sail'],
-  dni: ['dni', 'documento'],
-  birth_date: ['nac', 'nacimiento', 'fecha de nacimiento', 'fecha nacimiento'],
-  nationality: ['pais', 'país', 'nacionalidad'],
-  fleet: ['flotad1', 'flota', 'color', 'grupo'],
-  boat_group: ['boat_id', 'embarcacion', 'bote'],
-  crew_role: ['rol', 'timonel/tripulante'],
-  notes: ['notas', 'observaciones'],
-}
-
-const COACH_FIELDS = [
-  { key: 'full_name', label: 'Nombre completo', required: true },
-  { key: 'email', label: 'Email' },
-  { key: 'phone', label: 'Teléfono' },
-  { key: 'club', label: 'Club' },
-  { key: 'classes', label: 'Clases a cargo' },
-  { key: 'medical_note', label: 'Ficha médica' },
-  { key: 'notes', label: 'Notas' },
-]
-
-const COACH_ALIASES: Record<string, string[]> = {
-  full_name: ['nombre', 'apellido y nombre', 'nombre completo', 'entrenador'],
-  email: ['email', 'mail', 'correo'],
-  phone: ['telefono', 'teléfono', 'celular'],
-  club: ['club'],
-  classes: ['clase', 'clases', 'class'],
-  medical_note: ['ficha medica', 'ficha médica'],
-  notes: ['notas', 'observaciones'],
-}
 
 interface MemberRow {
   role: string
@@ -668,30 +620,22 @@ export default function EventPage() {
                 />
               )}
               {adminSection === 'inscriptos' && (
-                <RosterSection
-                  title="Inscriptos"
-                  table="event_entrants"
+                <EventList
+                  kind="entrants"
                   eventId={event.id}
                   userId={userId}
                   canEdit={can('inscriptos')}
                   locked={isLocked}
-                  fields={PARTICIPANT_FIELDS}
-                  aliases={PARTICIPANT_ALIASES}
-                  emptyMessage="Todavía no hay inscriptos cargados. Subí el CSV del club o cargalos de a uno."
                   onCountChange={setEntrantsCount}
                 />
               )}
               {adminSection === 'entrenadores' && (
-                <RosterSection
-                  title="Entrenadores"
-                  table="event_coaches"
+                <EventList
+                  kind="coaches"
                   eventId={event.id}
                   userId={userId}
                   canEdit={can('acreditacion')}
                   locked={isLocked}
-                  fields={COACH_FIELDS}
-                  aliases={COACH_ALIASES}
-                  emptyMessage="Todavía no hay entrenadores cargados."
                   onCountChange={setCoachesCount}
                 />
               )}
