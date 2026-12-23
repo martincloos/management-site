@@ -9,6 +9,16 @@ decisiones propias de esta app (código, deploy, diseño).
 
 ---
 
+## 2026-12-23 — Check-in: horarios y control por día
+
+Administración → Check-in (`CheckinControl.tsx`, reemplaza a `VentanasSection` de `kalai-checkin`):
+
+- Programar salida y regreso para todos los días o uno, por clase o todo el evento.
+- Abrir ahora (1 h), +15 / +30 min y "Cerrar en 10 min" (mínimo que permite la base). Uno cerrado no se toca.
+- Control por día: salieron, volvieron, salieron y no volvieron; por club y clase, con quién marcó y a qué hora. Se actualiza cada 20 s en el día.
+
+Sin cambios de schema.
+
 ## 2026-12-23 — Acreditación de entrenadores
 
 Reemplaza la asignación barco por barco por el flujo acordado (`KALAI-ANALYTICS.md`): datos del entrenador, club y clase, sus alumnos (vela editable en el lugar), los anotados con dos clubes ("Va conmigo" / "Va con…"), buscar en la lista general o inscribir al que falta (pide el motivo), acreditar e invitar. Contadores de barcos con y sin entrenador.
