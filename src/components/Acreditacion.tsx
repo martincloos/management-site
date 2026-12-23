@@ -1,8 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { supabase, kalai } from '@/lib/supabase'
+import { kalai } from '@/lib/supabase'
 import { cleanText, normalizeKey, parseFlexibleDate } from '@/lib/csv'
+import { requestMail, type MailOutcome } from '@/lib/sendMail.client'
+import MailResult from '@/components/MailResult'
+import SinEntrenador from '@/components/SinEntrenador'
 
 /**
  * Acreditación de un entrenador (KALAI-ANALYTICS.md, "Evento: listas,
@@ -35,6 +38,7 @@ interface Entrant {
   club: string | null
   birth_date: string | null
   added_at_accreditation: boolean
+  contact_email: string | null
 }
 
 /** Un entrenador son una o más filas de `event_coaches`, una por clase. */
@@ -57,15 +61,6 @@ interface Draft {
   emergency_name: string
   emergency_phone: string
   assignments: Assignment[]
-}
-
-interface Invite {
-  sent: boolean
-  link: string
-  subject: string
-  text: string
-  email: string
-  error?: string
 }
 
 const same = (a: string | null | undefined, b: string | null | undefined) =>
@@ -127,14 +122,15 @@ export default function Acreditacion({
   const [coachSearch, setCoachSearch] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [invite, setInvite] = useState<Invite | null>(null)
+  const [invite, setInvite] = useState<MailOutcome | null>(null)
+  const [view, setView] = useState<'coaches' | 'solo'>('coaches')
 
   const load = useCallback(async () => {
     const [c, e] = await Promise.all([
       kalai.from('event_coaches').select('*').eq('event_id', eventId).order('full_name'),
       kalai
         .from('event_entrants')
-        .select('id, full_name, sail_number, class, club, birth_date, added_at_accreditation')
+        .select('id, full_name, sail_number, class, club, birth_date, added_at_accreditation, contact_email')
         .eq('event_id', eventId)
         .order('sail_number'),
     ])
@@ -186,6 +182,20 @@ export default function Acreditacion({
     }
     return Array.from(groups.values()).sort((a, b) => b.n - a.n)
   }, [entrants, coaches])
+
+  const uncoveredIds = useMemo(
+    () =>
+      new Set(
+        entrants
+          .filter(
+            (e) =>
+              clubParts(e.club).length <= 1 &&
+              !(coaches ?? []).some((c) => c.accredited_at && same(c.club, e.club) && same(c.classes, e.class)),
+          )
+          .map((e) => e.id),
+      ),
+    [entrants, coaches],
+  )
 
   function open(key: string | 'new') {
     setError(null)
@@ -268,6 +278,7 @@ export default function Acreditacion({
     await load()
   }
 
+  /** Acredita y, si hay email, le manda la invitación en el mismo paso. */
   async function accredit() {
     if (!person) return
     setBusy(true)
@@ -279,27 +290,29 @@ export default function Acreditacion({
         'id',
         person.rows.map((r) => r.id),
       )
-    await load()
-    setBusy(false)
-    if (error) setError(error.message)
+    if (error) {
+      setError(error.message)
+      await load()
+      setBusy(false)
+      return
+    }
+    await sendInvite()
   }
 
   async function sendInvite() {
     const row = person?.rows.find((r) => r.email)
-    if (!row) return setError('Para invitarlo, cargá su email y guardá.')
+    if (!row) {
+      await load()
+      setBusy(false)
+      return
+    }
     setBusy(true)
     setError(null)
-    const { data } = await supabase.auth.getSession()
-    const res = await fetch('/api/acreditacion/invitar', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
-      body: JSON.stringify({ coachId: row.id }),
-    })
-    const out = await res.json().catch(() => ({ error: 'No se pudo generar la invitación' }))
-    setBusy(false)
-    if (!res.ok) return setError(out.error ?? 'No se pudo generar la invitación')
-    setInvite({ ...out, email: row.email! })
+    const out = await requestMail('/api/acreditacion/invitar', { coachId: row.id })
+    if (out.link === undefined) setError(out.error)
+    else setInvite(out)
     await load()
+    setBusy(false)
   }
 
   if (coaches === null) return <div className="subtitle">Cargando…</div>
@@ -315,7 +328,7 @@ export default function Acreditacion({
           <div className="sectionTitle">Acreditación</div>
           <div className="subtitle">Elegí el entrenador que tenés adelante, o cargalo si no está.</div>
         </div>
-        {editable && (
+        {editable && view === 'coaches' && (
           <button className="button" onClick={() => open('new')}>
             Nuevo entrenador
           </button>
@@ -347,6 +360,34 @@ export default function Acreditacion({
         </div>
       </div>
 
+      <div className="chkDays">
+        {(
+          [
+            ['coaches', 'Entrenadores'],
+            ['solo', 'Sin entrenador'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className={view === id ? 'chkDay chkDayOn' : 'chkDay'}
+            aria-pressed={view === id}
+            onClick={() => setView(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'solo' ? (
+        <SinEntrenador
+          eventId={eventId}
+          userId={userId}
+          editable={editable}
+          entrants={entrants}
+          uncovered={uncoveredIds}
+        />
+      ) : (
       <div className="accLayout">
         <div className="accList">
           {people.length === 0 && <div className="subtitle">Todavía no hay entrenadores cargados.</div>}
@@ -547,7 +588,7 @@ export default function Acreditacion({
                   {editable && (
                     <div className="editorActions">
                       <button className="button" type="button" onClick={accredit} disabled={busy || isAccredited}>
-                        {isAccredited ? 'Acreditado' : 'Acreditar'}
+                        {isAccredited ? 'Acreditado' : busy ? 'Acreditando…' : draft.email ? 'Acreditar y mandar invitación' : 'Acreditar'}
                       </button>
                       <button
                         className="button buttonSecondary"
@@ -560,39 +601,14 @@ export default function Acreditacion({
                     </div>
                   )}
                   {!draft.email && <div className="subtitle">Para invitarlo falta el email.</div>}
-                  {invite && <InviteResult invite={invite} />}
+                  {invite && <MailResult result={invite} />}
                 </>
               )}
             </>
           )}
         </div>
       </div>
-    </div>
-  )
-}
-
-function InviteResult({ invite }: { invite: Invite }) {
-  const [copied, setCopied] = useState(false)
-  const mailto = `mailto:${encodeURIComponent(invite.email)}?subject=${encodeURIComponent(invite.subject)}&body=${encodeURIComponent(invite.text)}`
-  if (invite.sent) return <div className="success">Invitación enviada a {invite.email}.</div>
-  return (
-    <div className="notice">
-      <div className="cellStrong">
-        {invite.error ?? 'El envío automático todavía no está configurado.'} Mandale este link a {invite.email}:
-      </div>
-      <div className="code">{invite.link}</div>
-      <div className="editorActions">
-        <button
-          className="button buttonSecondary"
-          type="button"
-          onClick={() => navigator.clipboard.writeText(invite.link).then(() => setCopied(true))}
-        >
-          {copied ? 'Copiado' : 'Copiar link'}
-        </button>
-        <a className="link" href={mailto}>
-          Abrir en mi correo
-        </a>
-      </div>
+      )}
     </div>
   )
 }

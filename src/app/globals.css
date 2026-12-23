@@ -1253,3 +1253,13 @@ a.link {
   .chkBoat { grid-template-columns: 64px minmax(0, 1fr); row-gap: 2px; }
   .chkMark { grid-column: 2; }
 }
+
+/* Acreditación sin entrenador */
+.soloRow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.soloRow .input { flex: 1 1 240px; width: auto; }
+.chkOffice { margin-left: 8px; }
+
+/* Check-in por link personal: se usa en el celular, en la rampa. */
+.selfCard { display: flex; flex-direction: column; gap: 8px; }
+.selfButton { min-height: 56px; font-size: 18px; width: 100%; }
+.selfDone { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }

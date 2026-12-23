@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { kalai } from '@/lib/supabase'
+import { normalizeKey } from '@/lib/csv'
 
 /**
  * Check-in del evento, del lado de la organización: los horarios de cada día
@@ -43,7 +44,9 @@ interface Mark {
   window_id: string
   entrant_id: string
   action: 'check' | 'uncheck'
-  declared_by: string
+  declared_by: string | null
+  source: 'app' | 'link' | 'oficina'
+  declared_label: string | null
   created_at: string
 }
 
@@ -92,7 +95,7 @@ async function loadMarks(windowIds: string[]) {
   for (let from = 0; ; from += 1000) {
     const { data, error } = await kalai
       .from('checkin_events')
-      .select('window_id, entrant_id, action, declared_by, created_at')
+      .select('window_id, entrant_id, action, declared_by, source, declared_label, created_at')
       .in('window_id', windowIds)
       .order('created_at')
       .order('id')
@@ -137,6 +140,7 @@ export default function CheckinControl({
   const [form, setForm] = useState({ classId: '', allDays: true, salida: ['', ''], regreso: ['', ''] })
   const [filter, setFilter] = useState<'all' | 'salida' | 'regreso' | 'water'>('all')
   const [classFilter, setClassFilter] = useState('')
+  const [search, setSearch] = useState('')
 
   const load = useCallback(async () => {
     try {
@@ -282,11 +286,50 @@ export default function CheckinControl({
   }
   const done = (b: Boat, kind: Kind) => markOf(b, kind)?.action === 'check'
   const onWater = (b: Boat) => done(b, 'salida') && !done(b, 'regreso')
-  const who = (id: string) => coaches.find((c) => c.user_id === id)?.full_name ?? 'Otra persona'
+  const who = (m: Mark) => {
+    if (m.source === 'link') return 'Por su link'
+    if (m.source === 'oficina') return m.declared_label ?? 'Oficina'
+    return coaches.find((c) => c.user_id === m.declared_by)?.full_name ?? 'Otra persona'
+  }
+
+  // Marca de oficina: para cuando la app falla. Vale también con el horario cerrado.
+  const canOffice = canEdit && day <= today
+
+  async function office(ids: string[], classId: string, kind: Kind, checked: boolean) {
+    const w = windowFor(classId, kind)
+    if (!w || ids.length === 0) return
+    await run(() =>
+      kalai.rpc('office_checkin_batch', { p_window_id: w.id, p_entrant_ids: ids, p_checked: checked }),
+    )
+  }
+
+  async function officeAll(list: Boat[], classId: string, kind: Kind) {
+    const missing = list.filter((b) => !done(b, kind)).map((b) => b.id)
+    const label = kind === 'salida' ? 'la salida' : 'el regreso'
+    if (!window.confirm(`¿Marcar ${label} de ${missing.length} barco(s) desde la oficina?`)) return
+    await office(missing, classId, kind, true)
+  }
 
   const expected = boats.filter((b) => dayWindows.some((w) => w.class_id === b.class_id))
+  const className = (id: string) => classes?.find((c) => c.id === id)?.name ?? ''
+  const coachNames = (classId: string, club: string) =>
+    coaches
+      .filter(
+        (c) =>
+          c.classes?.toLowerCase() === className(classId).toLowerCase() && c.club?.toLowerCase() === club.toLowerCase(),
+      )
+      .map((c) => c.full_name)
+      .join(', ')
+
+  const words = search.split(/\s+/).map(normalizeKey).filter(Boolean)
   const shown = expected.filter((b) => {
     if (classFilter && b.class_id !== classFilter) return false
+    if (words.length) {
+      const text = normalizeKey(
+        [b.full_name, b.sail_number, b.club, coachNames(b.class_id!, b.club ?? '')].join(' '),
+      )
+      if (!words.every((w) => text.includes(w))) return false
+    }
     if (filter === 'water') return onWater(b)
     if (filter === 'all') return true
     return !!windowFor(b.class_id!, filter) && !done(b, filter)
@@ -298,18 +341,9 @@ export default function CheckinControl({
     if (!groups.has(key)) groups.set(key, { classId: b.class_id!, club: b.club ?? 'Sin club', boats: [] })
     groups.get(key)!.boats.push(b)
   }
-  const className = (id: string) => classes?.find((c) => c.id === id)?.name ?? ''
   const sortedGroups = Array.from(groups.values()).sort(
     (a, b) => className(a.classId).localeCompare(className(b.classId)) || a.club.localeCompare(b.club),
   )
-  const coachNames = (classId: string, club: string) =>
-    coaches
-      .filter(
-        (c) =>
-          c.classes?.toLowerCase() === className(classId).toLowerCase() && c.club?.toLowerCase() === club.toLowerCase(),
-      )
-      .map((c) => c.full_name)
-      .join(', ')
 
   function cell(classId: string, kind: Kind) {
     const w = windowFor(classId, kind)
@@ -370,6 +404,7 @@ export default function CheckinControl({
 
   function markCell(b: Boat, kind: Kind, label: string) {
     const m = markOf(b, kind)
+    const checked = m?.action === 'check'
     return (
       <span className={m?.action === 'check' ? 'chkMark chkMarkOk' : 'chkMark'}>
         <b>{label}</b>{' '}
@@ -377,7 +412,18 @@ export default function CheckinControl({
           ? '—'
           : !m
             ? 'Falta'
-            : `${m.action === 'check' ? '✓' : 'Desmarcado'} ${hour(m.created_at)} · ${who(m.declared_by)}`}
+            : `${m.action === 'check' ? '✓' : 'Desmarcado'} ${hour(m.created_at)} · ${who(m)}`}
+        {canOffice && b.class_id && windowFor(b.class_id, kind) && (
+          <button
+            type="button"
+            className="link chkOffice"
+            disabled={busy}
+            aria-label={`${checked ? 'Desmarcar' : 'Marcar'} ${label.toLowerCase()} de ${b.full_name}`}
+            onClick={() => office([b.id], b.class_id!, kind, !checked)}
+          >
+            {checked ? 'Desmarcar' : 'Marcar'}
+          </button>
+        )}
       </span>
     )
   }
@@ -513,7 +559,20 @@ export default function CheckinControl({
                 <span className="statLabel">Salieron y no volvieron</span>
               </div>
             </div>
+            {canOffice && (
+              <p className="muted">
+                Si a un entrenador no le anda la app, marcalo acá: queda registrado que se hizo desde la oficina.
+              </p>
+            )}
             <div className="listFilters">
+              <input
+                className="input"
+                type="search"
+                placeholder="Buscar por navegante, vela, club o entrenador"
+                aria-label="Buscar en el control"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
               <select className="select" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
                 <option value="all">Todos los barcos</option>
                 <option value="salida">Falta la salida</option>
@@ -537,6 +596,21 @@ export default function CheckinControl({
                     {className(g.classId)} · {g.club}
                   </strong>
                   <p className="muted">{coachNames(g.classId, g.club) || 'Sin entrenador acreditado'}</p>
+                  {canOffice && (
+                    <span className="chkActions">
+                      {KINDS.filter((k) => windowFor(g.classId, k.id) && g.boats.some((b) => !done(b, k.id))).map((k) => (
+                        <button
+                          key={k.id}
+                          type="button"
+                          className="link"
+                          disabled={busy}
+                          onClick={() => officeAll(g.boats, g.classId, k.id)}
+                        >
+                          Marcar {k.label.toLowerCase()} a todos
+                        </button>
+                      ))}
+                    </span>
+                  )}
                 </div>
                 {g.boats.map((b) => (
                   <div key={b.id} className="chkBoat">
