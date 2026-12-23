@@ -10,7 +10,7 @@ export function SiteHeader() {
   return (
     <header className="siteHeader">
       <div className="siteHeaderInner">
-        <Link href="/" className="brandMark">
+        <Link href="/cuenta" className="brandMark">
           <BrandMark />
         </Link>
       </div>

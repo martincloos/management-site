@@ -9,6 +9,18 @@ decisiones propias de esta app (código, deploy, diseño).
 
 ---
 
+## 2026-12-22 — El sitio público se muda a kalai.com.ar
+
+- `/`, `/soporte`, `/privacidad` y `/terminos` redirigen (308) a
+  `kalai.com.ar`, el sitio nuevo de Kalai Analytics (repo `kalai-site`, en
+  Vercel). Las páginas siguen en `src/app/` pero ya no se ven; se pueden
+  borrar más adelante.
+- Quedan acá el panel (`/login`, `/cuenta`, organizaciones, eventos,
+  invitaciones) y `/eliminar-cuenta`, que está linkeado desde las fichas de
+  App Store y Google Play.
+- El logo del encabezado interno ahora lleva a `/cuenta` (antes a `/`, que
+  ahora saldría del panel).
+
 ## 2026-12-07 — Página de soporte y privacidad al día para la App Store
 
 - Nueva `/soporte` (contacto `info@kalai.com.ar`, cómo editar y borrar la
