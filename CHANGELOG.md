@@ -9,6 +9,15 @@ decisiones propias de esta app (código, deploy, diseño).
 
 ---
 
+## 2026-12-23 — Acreditación de entrenadores
+
+Reemplaza la asignación barco por barco por el flujo acordado (`KALAI-ANALYTICS.md`): datos del entrenador, club y clase, sus alumnos (vela editable en el lugar), los anotados con dos clubes ("Va conmigo" / "Va con…"), buscar en la lista general o inscribir al que falta (pide el motivo), acreditar e invitar. Contadores de barcos con y sin entrenador.
+
+- Link privado `/entrenador/[token]`: vincula la cuenta y muestra sus alumnos. El login acepta `?next=` (solo rutas propias).
+- `/api/acreditacion/invitar`: manda el mail con Resend si hay `RESEND_API_KEY` (`RESEND_FROM` opcional); si no, devuelve el link para copiar.
+- Acreditación también puede editar Inscriptos.
+- Necesita las migraciones `058` y `059` de `coach-data`.
+
 ## 2026-12-22 — El sitio público se muda a kalai.com.ar
 
 - `/`, `/soporte`, `/privacidad` y `/terminos` redirigen (308) a

@@ -4,6 +4,12 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 
+/** Adónde volver después de entrar: solo rutas de este sitio. */
+function nextPath() {
+  const next = new URLSearchParams(window.location.search).get('next') ?? ''
+  return /^\/(?![\/\\])/.test(next) ? next : '/cuenta'
+}
+
 export default function LoginPage() {
   const router = useRouter()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
@@ -25,7 +31,7 @@ export default function LoginPage() {
         setErrorMsg(error.message)
         return
       }
-      router.push('/cuenta')
+      router.push(nextPath())
       return
     }
 
@@ -39,7 +45,7 @@ export default function LoginPage() {
       setCheckEmailMsg('Revisá tu email para confirmar la cuenta.')
       return
     }
-    router.push('/cuenta')
+    router.push(nextPath())
   }
 
   return (
