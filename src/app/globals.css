@@ -752,6 +752,79 @@ a.link {
   font-size: 16px;
 }
 
+
+/* Inicio personal (/cuenta) */
+.avatar {
+  border-radius: 50%;
+  border-style: solid;
+}
+
+.appRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.appRow:last-child { border-bottom: none; }
+
+.appName {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.appSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.appSide .link { min-height: 32px; }
+
+.checkoutBox {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: var(--k-wash);
+  border-radius: var(--k-r-l);
+}
+
+.segmented {
+  display: flex;
+  gap: 8px;
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  border: 1px solid #8695a6;
+  border-radius: var(--k-r-m);
+  background: var(--k-surface);
+  color: var(--k-ink);
+  cursor: pointer;
+}
+
+.segmented .segActive {
+  border: 2px solid var(--k-tint);
+  color: var(--k-tint);
+}
+
+.figureUnit {
+  font-family: var(--k-font);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--k-dim);
+}
+
 @media (max-width: 960px) {
   .split,
   .adminLayout {
