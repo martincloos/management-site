@@ -115,7 +115,7 @@ textarea {
 }
 
 .siteHeaderInner {
-  max-width: 760px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 10px 24px;
   min-height: 60px;
@@ -356,4 +356,524 @@ a.link {
 
 .title + .subtitle {
   margin-top: 6px;
+}
+
+/* ─── Dashboards de organización y de evento ─────────────────────────────
+   Usan todo el ancho en la compu (hasta 1440 px) y se apilan en el celular.
+   Mismas reglas de DESIGN.md: secciones separadas por líneas, sin tarjetas
+   con sombra; los números en Barlow Condensed. */
+.dash {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 48px 96px;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--k-dim);
+  min-height: 32px;
+}
+
+.crumbs a {
+  color: var(--k-tint);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Encabezado: logo + nombre grande + datos */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 24px 0 28px;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.heroKicker {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--k-dim);
+}
+
+.heroKicker a {
+  color: var(--k-tint);
+  text-decoration: none;
+}
+
+.heroTitle {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  font-size: 16px;
+  color: var(--k-dim);
+}
+
+.heroDates {
+  font-family: var(--k-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--k-ink);
+}
+
+/* Logo tipo foto de perfil */
+.logo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--k-wash);
+  border: 1px solid var(--k-line);
+  border-radius: var(--k-r-l);
+  padding: 0;
+  position: relative;
+  color: var(--k-ink);
+}
+
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+.logo-l { width: 112px; height: 112px; }
+.logo-s { width: 52px; height: 52px; border-radius: var(--k-r-m); }
+
+.logoInitials {
+  font-weight: 700;
+  font-size: 36px;
+  color: var(--k-tint);
+}
+
+.logo-s .logoInitials { font-size: 18px; }
+
+.logoWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.logoEditable {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.logoHint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(14, 29, 51, 0.78);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.logoEditable:hover .logoHint,
+.logoEditable:focus-visible .logoHint,
+.logoEditable:disabled .logoHint {
+  opacity: 1;
+}
+
+.logoEditable:not(:has(img)) .logoHint {
+  opacity: 1;
+  background: transparent;
+  color: var(--k-tint);
+  position: static;
+  padding: 0;
+}
+
+.logoEditable:not(:has(img)) {
+  flex-direction: column;
+  gap: 2px;
+  border-style: dashed;
+}
+
+.logoError {
+  max-width: 220px;
+  font-size: 13px;
+}
+
+/* Pestañas: texto con subrayado de 3 px (DESIGN.md) */
+.tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--k-line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  padding: 12px 0 11px;
+  min-height: 48px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--k-dim);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover { color: var(--k-ink); }
+
+.tabActive {
+  color: var(--k-ink);
+  border-bottom-color: var(--k-tint);
+}
+
+.tabSoon { color: var(--k-faint); }
+
+.tabPanel {
+  padding-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* Fila de cifras: números grandes separados por líneas, no tarjetas */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  border-top: 2px solid var(--k-ink);
+  border-bottom: 1px solid var(--k-line);
+}
+
+.stat {
+  padding: 16px 20px 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat + .stat {
+  border-left: 1px solid var(--k-line);
+  padding-left: 20px;
+}
+
+.statValue {
+  font-family: var(--k-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--k-ink);
+}
+
+.statLabel {
+  font-size: 15px;
+  color: var(--k-dim);
+}
+
+/* Dos columnas en la compu: contenido principal + lateral */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+/* Administración: menú lateral en la compu, pestañas chicas en el celular */
+.adminLayout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.sideNav {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 16px;
+}
+
+.sideNavItem {
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  text-align: left;
+  padding: 10px 14px;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--k-dim);
+  cursor: pointer;
+}
+
+.sideNavItem:hover { color: var(--k-ink); background: var(--k-wash); }
+
+.sideNavActive {
+  color: var(--k-ink);
+  border-left-color: var(--k-tint);
+  background: var(--k-wash);
+}
+
+.sideNavSoon { color: var(--k-faint); }
+
+.panelStack {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+
+/* Lista de eventos de una organización */
+.eventList {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--k-ink);
+}
+
+.eventRow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--k-line);
+  text-decoration: none;
+  color: inherit;
+}
+
+.eventRow:hover .eventName { color: var(--k-tint); }
+
+.eventName {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.eventSub {
+  font-size: 15px;
+  color: var(--k-dim);
+  margin-top: 2px;
+}
+
+.eventWhen {
+  font-family: var(--k-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.eventWhenSub {
+  font-family: var(--k-font);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--k-faint);
+  text-align: right;
+}
+
+.listTitle .button { white-space: nowrap; }
+
+.listTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.soonPanel {
+  border-top: 2px solid var(--k-line);
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--k-dim);
+}
+
+.soonPanel .sectionTitle { color: var(--k-dim); }
+
+.soonList {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.formNarrow {
+  max-width: 640px;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.checks label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+
+/* Inicio personal (/cuenta) */
+.avatar {
+  border-radius: 50%;
+  border-style: solid;
+}
+
+.appRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.appRow:last-child { border-bottom: none; }
+
+.appName {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.appSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.appSide .link { min-height: 32px; }
+
+.checkoutBox {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: var(--k-wash);
+  border-radius: var(--k-r-l);
+}
+
+.segmented {
+  display: flex;
+  gap: 8px;
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  border: 1px solid #8695a6;
+  border-radius: var(--k-r-m);
+  background: var(--k-surface);
+  color: var(--k-ink);
+  cursor: pointer;
+}
+
+.segmented .segActive {
+  border: 2px solid var(--k-tint);
+  color: var(--k-tint);
+}
+
+.figureUnit {
+  font-family: var(--k-font);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--k-dim);
+}
+
+@media (max-width: 960px) {
+  .split,
+  .adminLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .sideNav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+    scrollbar-width: none;
+  }
+
+  .sideNav::-webkit-scrollbar { display: none; }
+
+  .sideNavItem {
+    border-left: none;
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-r-s);
+    white-space: nowrap;
+    padding: 8px 14px;
+  }
+
+  .sideNavActive {
+    border-color: var(--k-tint);
+    color: var(--k-tint);
+    background: transparent;
+  }
+}
+
+@media (max-width: 640px) {
+  .dash { padding: 12px 16px 80px; }
+  .hero { gap: 16px; padding: 16px 0 20px; align-items: flex-start; }
+  .logo-l { width: 72px; height: 72px; }
+  .logoInitials { font-size: 26px; }
+  .heroTitle { font-size: 28px; }
+  .heroDates { font-size: 20px; }
+  .tabs { gap: 20px; }
+  .tabPanel { padding-top: 24px; gap: 32px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: none; }
+  .stat { border-bottom: 1px solid var(--k-line); }
+  .stat + .stat { border-left: none; padding-left: 0; }
+  .stat:nth-child(even) { border-left: 1px solid var(--k-line); padding-left: 16px; }
+  .statValue { font-size: 40px; }
+  .eventRow { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; }
+  .eventRow .logo-s { width: 44px; height: 44px; }
+  .eventWhenBlock { grid-column: 2; }
+  .eventWhen, .eventWhenSub { text-align: left; }
+  .eventWhen { font-size: 17px; }
 }
