@@ -9,6 +9,10 @@ decisiones propias de esta app (código, deploy, diseño).
 
 ---
 
+## 2026-12-23 — Roles de evento con nombre
+
+Administrador general, Secretario, Acreditador, Juez y Oficial de Regata reemplazan a "Staff" con casillas; "Entrenador" deja de invitarse (entra por Acreditación). Cada rol ve solo sus pestañas y secciones (`lib/roles.ts`); "Roles y usuarios" es solo del administrador general. Necesita la migración `060` de `coach-data`.
+
 ## 2026-12-23 — Buscador de entrenadores en Acreditación
 
 Por nombre, mail, teléfono, club o clase (sin acentos; cada palabra tiene que coincidir). La lista larga tiene su propio desplazamiento.
