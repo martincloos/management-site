@@ -9,6 +9,10 @@ decisiones propias de esta app (código, deploy, diseño).
 
 ---
 
+## 2026-12-23 — Buscador de entrenadores en Acreditación
+
+Por nombre, mail, teléfono, club o clase (sin acentos; cada palabra tiene que coincidir). La lista larga tiene su propio desplazamiento.
+
 ## 2026-12-23 — Check-in: horarios y control por día
 
 Administración → Check-in (`CheckinControl.tsx`, reemplaza a `VentanasSection` de `kalai-checkin`):

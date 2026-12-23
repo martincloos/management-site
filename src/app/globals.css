@@ -1113,6 +1113,9 @@ a.link {
 
 .accList { gap: 0; }
 .accList .reviewItem { margin-top: 16px; }
+.accList > .input { margin-bottom: 8px; }
+.accScroll { display: flex; flex-direction: column; max-height: 560px; overflow-y: auto; }
+.accScroll .accItem { flex-shrink: 0; }
 
 .accItem {
   display: flex;
@@ -1189,7 +1192,7 @@ a.link {
 
 @media (max-width: 960px) {
   .accLayout { grid-template-columns: 1fr; }
-  .accList { max-height: 320px; overflow-y: auto; }
+  .accScroll { max-height: 320px; }
 }
 
 @media (max-width: 640px) {
