@@ -17,6 +17,17 @@ negocio completo.
 Repo con historial en git. Antes de asumir en qué estado está, revisar
 `git log --oneline -20` y [`CHANGELOG.md`](CHANGELOG.md).
 
+## Sitio kalai.com.ar: actualizarlo con cada cambio (regla de Martín, 2026-12-22/23)
+
+`kalai.com.ar` (repo `kalai-site/`, en la carpeta raíz del proyecto) ya está
+completo y al día. Cada vez que se agrega, cambia o saca algo que el usuario ve
+en el panel, revisar si el sitio tiene que cambiar y actualizarlo **en el mismo
+trabajo**: hoy el sitio lo nombra como "próximamente" en el inicio; cuando el panel quede abierto a usuarios, hacerle su página de producto, su manual y un acceso "Mi cuenta" desde el sitio, y privacidad/términos si cambian los datos que se piden,
+los permisos o los servicios de terceros. Detalle de qué mirar y las reglas de
+contenido: sección "Regla: el sitio acompaña cada cambio del proyecto" del
+`CLAUDE.md` raíz. Después de editar: `python3 build.py` en `kalai-site/`,
+commit (con `public/`) y push; Vercel publica solo.
+
 ## Identidad — la parte no obvia de este proyecto
 
 **No hay proyecto Supabase propio.** Este sitio habla directo con el
