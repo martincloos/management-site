@@ -124,6 +124,7 @@ export default function Acreditacion({
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [dirty, setDirty] = useState(false)
   const [search, setSearch] = useState('')
+  const [coachSearch, setCoachSearch] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [invite, setInvite] = useState<Invite | null>(null)
@@ -160,6 +161,13 @@ export default function Acreditacion({
   }, [coaches])
 
   const person = people.find((p) => p.key === selected) ?? null
+
+  // Cada palabra tiene que aparecer en algún dato: "perez yco" encuentra igual.
+  const words = coachSearch.split(/\s+/).map(normalizeKey).filter(Boolean)
+  const found = people.filter((p) => {
+    const text = normalizeKey(p.rows.flatMap((r) => [r.full_name, r.email, r.phone, r.club, r.classes]).join(' '))
+    return words.every((w) => text.includes(w))
+  })
   const classes = useMemo(() => uniq(entrants.map((e) => e.class)), [entrants])
   const clubs = useMemo(() => uniq(entrants.flatMap((e) => clubParts(e.club))), [entrants])
   const pendingDual = useMemo(() => entrants.filter((e) => clubParts(e.club).length > 1), [entrants])
@@ -342,27 +350,42 @@ export default function Acreditacion({
       <div className="accLayout">
         <div className="accList">
           {people.length === 0 && <div className="subtitle">Todavía no hay entrenadores cargados.</div>}
-          {people.map((p) => {
-            const done = p.rows.every((r) => r.accredited_at)
-            const linked = p.rows.some((r) => r.user_id)
-            const invited = p.rows.some((r) => r.invited_at)
-            return (
-              <button
-                key={p.key}
-                type="button"
-                className={selected === p.key ? 'accItem accItemOpen' : 'accItem'}
-                onClick={() => open(p.key)}
-              >
-                <span className="cellStrong">{p.name}</span>
-                <span className="cellSub">
-                  {p.rows.map((r) => `${r.classes ?? '—'} · ${r.club ?? '—'}`).join(' / ')}
-                </span>
-                <span className={done ? 'accState accStateOk' : 'accState'}>
-                  {linked ? 'Con cuenta' : invited ? 'Invitado' : done ? 'Acreditado' : 'Pendiente'}
-                </span>
-              </button>
-            )
-          })}
+          {people.length > 0 && (
+            <input
+              className="input"
+              type="search"
+              placeholder="Buscar por nombre, club o clase"
+              aria-label="Buscar entrenador"
+              value={coachSearch}
+              onChange={(e) => setCoachSearch(e.target.value)}
+            />
+          )}
+          {people.length > 0 && found.length === 0 && (
+            <div className="subtitle">Ningún entrenador coincide. Si no está, cargalo con Nuevo entrenador.</div>
+          )}
+          <div className="accScroll">
+            {found.map((p) => {
+              const done = p.rows.every((r) => r.accredited_at)
+              const linked = p.rows.some((r) => r.user_id)
+              const invited = p.rows.some((r) => r.invited_at)
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  className={selected === p.key ? 'accItem accItemOpen' : 'accItem'}
+                  onClick={() => open(p.key)}
+                >
+                  <span className="cellStrong">{p.name}</span>
+                  <span className="cellSub">
+                    {p.rows.map((r) => `${r.classes ?? '—'} · ${r.club ?? '—'}`).join(' / ')}
+                  </span>
+                  <span className={done ? 'accState accStateOk' : 'accState'}>
+                    {linked ? 'Con cuenta' : invited ? 'Invitado' : done ? 'Acreditado' : 'Pendiente'}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
           {uncovered.length > 0 && (
             <details className="reviewItem">
               <summary>
