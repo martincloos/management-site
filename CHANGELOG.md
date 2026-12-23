@@ -9,6 +9,13 @@ decisiones propias de esta app (código, deploy, diseño).
 
 ---
 
+## 2026-12-23 — Mails automáticos, sin entrenador y check-in desde la oficina
+
+- **Mails** (`lib/mail.ts`, Resend): "Acreditar" manda la invitación al entrenador en el mismo paso; las invitaciones de organización y de evento salen al crearlas y se pueden reenviar. ⚠️ Falta `RESEND_API_KEY` en Vercel: sin ella la pantalla muestra el link para mandarlo a mano.
+- **Acreditación → Sin entrenador**: se carga el mail personal y le llega su link `/checkin/[token]`, el mismo todos los días, sin cuenta. Cambiar el mail o "Anular" deja sin efecto el anterior.
+- **Check-in → Control**: buscador (navegante, vela, club, entrenador), "Marcar / Desmarcar" por barco y "Marcar a todos" por club y clase. Queda "Oficina · nombre". Sirve con el horario cerrado.
+- Necesita la migración `063` de `coach-data` (aplicada).
+
 ## 2026-12-23 — Roles de evento con nombre
 
 Administrador general, Secretario, Acreditador, Juez y Oficial de Regata reemplazan a "Staff" con casillas; "Entrenador" deja de invitarse (entra por Acreditación). Cada rol ve solo sus pestañas y secciones (`lib/roles.ts`); "Roles y usuarios" es solo del administrador general. Necesita la migración `060` de `coach-data`.

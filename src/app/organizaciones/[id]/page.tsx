@@ -9,6 +9,8 @@ import { formatDateRange, daysFromToday } from '@/lib/dates'
 import { isEventFinished } from '@/lib/budget'
 import { EntityLogo } from '@/components/EntityLogo'
 import { Tabs, Soon, useHashTab } from '@/components/Tabs'
+import { requestMail, type MailOutcome } from '@/lib/sendMail.client'
+import MailResult from '@/components/MailResult'
 
 interface Organization {
   id: string
@@ -82,6 +84,7 @@ export default function OrganizationPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null)
   const [expandedInviteId, setExpandedInviteId] = useState<string | null>(null)
+  const [mailResult, setMailResult] = useState<MailOutcome | null>(null)
   const [copiedInviteId, setCopiedInviteId] = useState<string | null>(null)
 
   const [showCreateEvent, setShowCreateEvent] = useState(false)
@@ -208,12 +211,16 @@ export default function OrganizationPage() {
     if (!org || !userId) return
     setErrorMsg(null)
     setSaving(true)
-    const { error } = await kalai.from('invitations').insert({
+    const { data: created, error } = await kalai
+      .from('invitations')
+      .insert({
       organization_id: org.id,
       email: inviteEmail.trim().toLowerCase(),
       role: inviteRole,
       invited_by: userId,
     })
+      .select('id')
+      .single()
     setSaving(false)
     if (error) {
       setErrorMsg(error.message)
@@ -221,6 +228,15 @@ export default function OrganizationPage() {
     }
     setInviteEmail('')
     await loadOrg(org.id)
+    await mailInvitation(created.id)
+  }
+
+  async function mailInvitation(invitationId: string) {
+    setMailResult(null)
+    setErrorMsg(null)
+    const out = await requestMail('/api/invitaciones/enviar', { invitationId })
+    if (out.link === undefined) setErrorMsg(out.error)
+    else setMailResult(out)
   }
 
   async function handleChangeRole(memberUserId: string, role: string) {
@@ -608,6 +624,13 @@ export default function OrganizationPage() {
                               </button>
                               <button
                                 className="link"
+                                style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+                                onClick={() => mailInvitation(inv.id)}
+                              >
+                                Mandar el mail de nuevo
+                              </button>
+                              <button
+                                className="link"
                                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--k-ink)' }}
                                 onClick={() => handleRevokeInvitation(inv.id)}
                               >
@@ -653,6 +676,7 @@ export default function OrganizationPage() {
                 <button className="button" type="submit" disabled={saving}>
                   {saving ? 'Invitando…' : 'Invitar'}
                 </button>
+                {mailResult && <MailResult result={mailResult} />}
               </form>
             )}
           </div>
