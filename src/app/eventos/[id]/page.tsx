@@ -26,7 +26,7 @@ import { EntityLogo } from '@/components/EntityLogo'
 import { Tabs, Soon, useHashTab } from '@/components/Tabs'
 import { formatDateRange } from '@/lib/dates'
 import RaceCoursesSection from '@/components/RaceCoursesSection'
-import { VentanasSection } from 'kalai-checkin/staff'
+import CheckinControl from '@/components/CheckinControl'
 import Acreditacion from '@/components/Acreditacion'
 
 interface EventRow {
@@ -594,22 +594,14 @@ export default function EventPage() {
             </nav>
             <div className="panelStack">
               {adminSection === 'checkin' && (
-                <>
-                  <VentanasSection
-                    supabase={supabase}
-                    eventId={event.id}
-                    userId={userId}
-                    canEdit={can('checkin')}
-                    locked={isLocked}
-                  />
-                  <Soon
-                    title="Control por día"
-                    items={[
-                      'Quién hizo y quién no hizo el check-in, día por día y por clase',
-                      'Barcos que salieron y todavía no volvieron',
-                    ]}
-                  />
-                </>
+                <CheckinControl
+                  eventId={event.id}
+                  startDate={event.start_date}
+                  endDate={event.end_date}
+                  userId={userId}
+                  canEdit={can('checkin')}
+                  locked={isLocked}
+                />
               )}
               {adminSection === 'acreditacion' && (
                 <Acreditacion eventId={event.id} userId={userId} canEdit={can('acreditacion')} locked={isLocked} />

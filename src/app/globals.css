@@ -1197,3 +1197,56 @@ a.link {
   .accStudent { grid-template-columns: 80px minmax(0, 1fr); }
   .accStudent .accActions { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* Check-in: horarios y control por día */
+.chkDays { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.chkDay {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--k-ink);
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--k-r-m);
+  cursor: pointer;
+}
+
+.chkDayOn { border-color: var(--k-tint); background: var(--k-wash); color: var(--k-tint); }
+
+.chkClass {
+  display: grid;
+  grid-template-columns: minmax(90px, 160px) 1fr 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.chkKind { display: block; font-size: 13px; color: var(--k-dim); }
+.chkCell { display: flex; flex-direction: column; }
+.chkState { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chkOpen { color: var(--k-tint); }
+.chkActions { display: flex; flex-wrap: wrap; column-gap: 16px; }
+
+.chkBoat {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding-top: 8px;
+  border-top: 1px solid var(--k-line);
+}
+
+.chkMark { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--k-boya-ink); }
+.chkMark b { font-weight: 600; color: var(--k-dim); }
+.chkMarkOk { color: var(--k-ink); }
+
+@media (max-width: 720px) {
+  .chkClass { grid-template-columns: 1fr 1fr; }
+  .chkClass > strong { grid-column: 1 / -1; }
+  .chkBoat { grid-template-columns: 64px minmax(0, 1fr); row-gap: 2px; }
+  .chkMark { grid-column: 2; }
+}
