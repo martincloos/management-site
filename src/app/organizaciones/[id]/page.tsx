@@ -41,6 +41,9 @@ const ORG_TYPES: Record<string, string> = {
   club: 'Club',
   federacion: 'Federación',
   asociacion: 'Asociación',
+  empresa: 'Empresa',
+  equipo: 'Equipo de entrenamiento',
+  otro: 'Otro',
 }
 
 export default function OrganizationPage() {
@@ -61,7 +64,7 @@ export default function OrganizationPage() {
   const [infoMsg, setInfoMsg] = useState<string | null>(null)
 
   const [inviteEmail, setInviteEmail] = useState('')
-  const [inviteRole, setInviteRole] = useState('coach')
+  const [inviteRole, setInviteRole] = useState('staff')
   const [transferTargetId, setTransferTargetId] = useState('')
   const [saving, setSaving] = useState(false)
   const [transferring, setTransferring] = useState(false)
