@@ -736,6 +736,9 @@ function ImportWizard({
     const takenInFile = new Map<string, string>()
     // Solo se manda lo que cambia: volver a subir el mismo archivo no toca nada.
     const addUpdate = (prev: Row, rec: Rec) => {
+      // Si en la acreditación se eligió uno de los dos clubes, volver a subir
+      // el archivo no lo deshace.
+      if (rec.club && prev.club_original && normalizeKey(rec.club) === normalizeKey(prev.club_original)) delete rec.club
       const changed: Rec = {}
       for (const [k, v] of Object.entries(rec)) if ((prev[k] ?? '') !== v) changed[k] = v
       if (Object.keys(changed).length === 0) p.unchanged++

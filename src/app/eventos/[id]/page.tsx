@@ -26,7 +26,8 @@ import { EntityLogo } from '@/components/EntityLogo'
 import { Tabs, Soon, useHashTab } from '@/components/Tabs'
 import { formatDateRange } from '@/lib/dates'
 import RaceCoursesSection from '@/components/RaceCoursesSection'
-import { AsignacionSection, VentanasSection } from 'kalai-checkin/staff'
+import { VentanasSection } from 'kalai-checkin/staff'
+import Acreditacion from '@/components/Acreditacion'
 
 interface EventRow {
   id: string
@@ -611,20 +612,14 @@ export default function EventPage() {
                 </>
               )}
               {adminSection === 'acreditacion' && (
-                <AsignacionSection
-                  supabase={supabase}
-                  eventId={event.id}
-                  userId={userId}
-                  canEdit={can('acreditacion')}
-                  locked={isLocked}
-                />
+                <Acreditacion eventId={event.id} userId={userId} canEdit={can('acreditacion')} locked={isLocked} />
               )}
               {adminSection === 'inscriptos' && (
                 <EventList
                   kind="entrants"
                   eventId={event.id}
                   userId={userId}
-                  canEdit={can('inscriptos')}
+                  canEdit={can('inscriptos') || can('acreditacion')}
                   locked={isLocked}
                   onCountChange={setEntrantsCount}
                 />

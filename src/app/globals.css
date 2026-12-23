@@ -1093,3 +1093,107 @@ a.link {
   .importBox { padding: 16px; }
   .linkDanger { margin-left: 0; }
 }
+
+/* Acreditación */
+.accLayout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.accList,
+.accDetail,
+.accGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.accList { gap: 0; }
+.accList .reviewItem { margin-top: 16px; }
+
+.accItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  color: var(--k-ink);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--k-line);
+  cursor: pointer;
+}
+
+.accItem:hover,
+.accItemOpen { background: var(--k-wash); }
+.accItemOpen { box-shadow: inset 3px 0 0 var(--k-tint); }
+
+.accState { font-size: 12px; font-weight: 600; color: var(--k-boya-ink); }
+.accStateOk { color: var(--k-tint); }
+
+.accDetail .rowEditor { margin: 0; border-radius: var(--k-r-l); }
+
+.accAssign {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.accGroup {
+  padding: 16px;
+  border: 1px solid var(--k-line);
+  border-radius: var(--k-r-l);
+}
+
+.accStudent {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 52px;
+  border-top: 1px solid var(--k-line);
+  padding-top: 8px;
+}
+
+.accSail {
+  font-family: var(--k-font-num);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.accActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.accDual {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--k-wash);
+  border-left: 3px solid var(--k-boya-ink);
+}
+
+@media (max-width: 960px) {
+  .accLayout { grid-template-columns: 1fr; }
+  .accList { max-height: 320px; overflow-y: auto; }
+}
+
+@media (max-width: 640px) {
+  .accAssign { grid-template-columns: 1fr; }
+  .accStudent { grid-template-columns: 80px minmax(0, 1fr); }
+  .accStudent .accActions { grid-column: 1 / -1; justify-content: flex-start; }
+}
