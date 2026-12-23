@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase, kalai } from '@/lib/supabase'
-import { ROLE_LABELS } from '@/lib/roles'
+import { ROLE_LABELS, EVENT_ROLE_LABELS } from '@/lib/roles'
 
 interface InvitationPreview {
   id: string
@@ -34,7 +34,7 @@ export default function InvitePage() {
 
       const { data: inv } = await kalai
         .from('invitations')
-        .select('id, role, status, organization_id')
+        .select('id, role, status, organization_id, event_id')
         .eq('token', token)
         .maybeSingle()
 
@@ -44,8 +44,16 @@ export default function InvitePage() {
       }
 
       const { data: org } = await kalai.from('organizations').select('name').eq('id', inv.organization_id).single()
+      const { data: ev } = inv.event_id
+        ? await kalai.from('events').select('name').eq('id', inv.event_id).maybeSingle()
+        : { data: null }
 
-      setInvitation({ id: inv.id, role: inv.role, status: inv.status, organizationName: org?.name ?? 'tu organización' })
+      setInvitation({
+        id: inv.id,
+        role: (inv.event_id ? EVENT_ROLE_LABELS[inv.role] : ROLE_LABELS[inv.role]) ?? inv.role,
+        status: inv.status,
+        organizationName: ev?.name ?? org?.name ?? 'tu organización',
+      })
       setState('ready')
     }
     load()
@@ -115,7 +123,7 @@ export default function InvitePage() {
           Invitación a {invitation?.organizationName}
         </div>
         <div className="subtitle">
-          Te invitaron a unirte como {invitation ? (ROLE_LABELS[invitation.role] ?? invitation.role) : ''}.
+          Te invitaron a unirte como {invitation?.role ?? ''}.
         </div>
         {errorMsg && <div className="error">{errorMsg}</div>}
         <button className="button" onClick={handleAccept} disabled={accepting}>

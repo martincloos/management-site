@@ -4,7 +4,13 @@ import { useEffect, useState, useCallback } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase, kalai } from '@/lib/supabase'
-import { EVENT_ROLE_LABELS, EVENT_INVITABLE_ROLES } from '@/lib/roles'
+import {
+  EVENT_ROLE_LABELS,
+  EVENT_INVITABLE_ROLES,
+  EVENT_PERMISSIONS,
+  EVENT_PERMISSION_LABELS,
+  type EventPermission,
+} from '@/lib/roles'
 import {
   daysUntil,
   eventBudgetUsd,
@@ -91,6 +97,7 @@ interface MemberRow {
   role: string
   user_id: string
   email: string
+  permissions: EventPermission[]
 }
 
 interface InvitationRow {
@@ -98,6 +105,7 @@ interface InvitationRow {
   email: string
   role: string
   token: string
+  permissions: EventPermission[]
 }
 
 type GateState = 'loading' | 'signedOut' | 'notFound' | 'ready'
@@ -131,7 +139,8 @@ export default function EventPage() {
   const [entrantsCount, setEntrantsCount] = useState<number | null>(null)
 
   const [inviteEmail, setInviteEmail] = useState('')
-  const [inviteRole, setInviteRole] = useState('or')
+  const [inviteRole, setInviteRole] = useState('staff')
+  const [invitePerms, setInvitePerms] = useState<EventPermission[]>([...EVENT_PERMISSIONS])
   const [saving, setSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null)
@@ -140,10 +149,12 @@ export default function EventPage() {
 
   const isFounder = !!event && event.created_by === userId
   const isEventAdmin = isFounder || isOrgAdmin
-  // Staff del check-in por decisión D4 del relevamiento: admin + secretario
-  // + acreditador (no solo admin+secretario como el resto del roster).
-  const isCheckinStaff =
-    isEventAdmin || members?.some((m) => m.user_id === userId && ['secretario', 'acreditador'].includes(m.role)) || false
+  // Permisos por sección (migración 056): el admin de la organización (o
+  // quien creó el evento) puede todo; el staff, solo sus secciones.
+  const myMembership = members?.find((m) => m.user_id === userId)
+  const isStaff = isEventAdmin || myMembership?.role === 'staff'
+  const can = (p: EventPermission) =>
+    isEventAdmin || (myMembership?.role === 'staff' && myMembership.permissions.includes(p))
 
   const days = event ? eventDays(event.start_date, event.end_date) : 1
   const budgetUsd = event ? eventBudgetUsd(days, event.expected_participants ?? 0, event.num_race_courses ?? 0) : 0
@@ -208,7 +219,7 @@ export default function EventPage() {
 
     const { data: memberRows } = await kalai
       .from('event_memberships')
-      .select('role, user_id')
+      .select('role, user_id, permissions')
       .eq('event_id', eventId)
 
     const memberIds = (memberRows ?? []).map((m) => m.user_id)
@@ -222,12 +233,13 @@ export default function EventPage() {
         role: m.role,
         user_id: m.user_id,
         email: emailById.get(m.user_id) ?? m.user_id,
+        permissions: (m.permissions ?? []) as EventPermission[],
       })),
     )
 
     const { data: inviteRows } = await kalai
       .from('invitations')
-      .select('id, email, role, status, token')
+      .select('id, email, role, status, token, permissions')
       .eq('event_id', eventId)
       .eq('status', 'pending')
       .order('created_at', { ascending: false })
@@ -289,6 +301,7 @@ export default function EventPage() {
       organization_id: event.organization_id,
       email: inviteEmail.trim().toLowerCase(),
       role: inviteRole,
+      permissions: inviteRole === 'staff' ? invitePerms : [],
       invited_by: userId,
     })
     setSaving(false)
@@ -305,9 +318,27 @@ export default function EventPage() {
     setErrorMsg(null)
     const { error } = await kalai
       .from('event_memberships')
-      .update({ role })
+      .update(role === 'staff' ? { role } : { role, permissions: [] })
       .eq('event_id', event.id)
       .eq('user_id', memberUserId)
+    if (error) {
+      setErrorMsg(error.message)
+      return
+    }
+    await loadEvent(event.id, userId)
+  }
+
+  async function handleTogglePermission(member: MemberRow, permission: EventPermission) {
+    if (!event || !userId) return
+    setErrorMsg(null)
+    const permissions = member.permissions.includes(permission)
+      ? member.permissions.filter((p) => p !== permission)
+      : [...member.permissions, permission]
+    const { error } = await kalai
+      .from('event_memberships')
+      .update({ permissions })
+      .eq('event_id', event.id)
+      .eq('user_id', member.user_id)
     if (error) {
       setErrorMsg(error.message)
       return
@@ -589,7 +620,11 @@ export default function EventPage() {
                   onClick={() => isEventAdmin && setExpandedMemberId(expanded ? null : m.user_id)}
                 >
                   <span>{m.email}</span>
-                  <span className="badge">{EVENT_ROLE_LABELS[m.role] ?? m.role}</span>
+                  <span className="badge">
+                    {EVENT_ROLE_LABELS[m.role] ?? m.role}
+                    {m.role === 'staff' && m.permissions.length > 0 &&
+                      ` · ${m.permissions.map((p) => EVENT_PERMISSION_LABELS[p]).join(', ')}`}
+                  </span>
                 </div>
                 {isEventAdmin && expanded && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 16 }}>
@@ -607,6 +642,21 @@ export default function EventPage() {
                         ))}
                       </select>
                     </div>
+                    {m.role === 'staff' && (
+                      <div>
+                        <div className="label">Secciones</div>
+                        {EVENT_PERMISSIONS.map((p) => (
+                          <label key={p} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                            <input
+                              type="checkbox"
+                              checked={m.permissions.includes(p)}
+                              onChange={() => handleTogglePermission(m, p)}
+                            />
+                            {EVENT_PERMISSION_LABELS[p]}
+                          </label>
+                        ))}
+                      </div>
+                    )}
                     {errorMsg && <div className="error">{errorMsg}</div>}
                     <button
                       className="button buttonSecondary"
@@ -620,7 +670,7 @@ export default function EventPage() {
             )
           })
         ) : (
-          <div className="subtitle">Todavía no hay oficiales de regata ni acreditadores.</div>
+          <div className="subtitle">Todavía no hay staff, entrenadores ni oficiales de regata.</div>
         )}
 
         {invitations && invitations.length > 0 && (
@@ -638,7 +688,11 @@ export default function EventPage() {
                     onClick={() => setExpandedInviteId(expanded ? null : inv.id)}
                   >
                     <span>{inv.email}</span>
-                    <span className="badge">{EVENT_ROLE_LABELS[inv.role] ?? inv.role}</span>
+                    <span className="badge">
+                      {EVENT_ROLE_LABELS[inv.role] ?? inv.role}
+                      {inv.role === 'staff' && inv.permissions?.length > 0 &&
+                        ` · ${inv.permissions.map((p) => EVENT_PERMISSION_LABELS[p]).join(', ')}`}
+                    </span>
                   </div>
                   {expanded && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 16 }}>
@@ -690,6 +744,25 @@ export default function EventPage() {
                 ))}
               </select>
             </div>
+            {inviteRole === 'staff' && (
+              <div>
+                <div className="label">Secciones a las que accede</div>
+                {EVENT_PERMISSIONS.map((p) => (
+                  <label key={p} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <input
+                      type="checkbox"
+                      checked={invitePerms.includes(p)}
+                      onChange={() =>
+                        setInvitePerms((prev) =>
+                          prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p],
+                        )
+                      }
+                    />
+                    {EVENT_PERMISSION_LABELS[p]}
+                  </label>
+                ))}
+              </div>
+            )}
             {errorMsg && <div className="error">{errorMsg}</div>}
             <button className="button" type="submit" disabled={saving}>
               {saving ? 'Invitando…' : 'Invitar'}
@@ -705,14 +778,14 @@ export default function EventPage() {
         </div>
       </div>
 
-      {(isEventAdmin || !!members?.length) && userId && (
+      {isStaff && userId && (
         <>
           <RosterSection
             title="Participantes"
             table="event_entrants"
             eventId={event.id}
             userId={userId}
-            canEdit={isEventAdmin || members?.some((m) => m.user_id === userId && m.role === 'secretario') || false}
+            canEdit={can('inscriptos')}
             locked={isLocked}
             fields={PARTICIPANT_FIELDS}
             aliases={PARTICIPANT_ALIASES}
@@ -725,7 +798,7 @@ export default function EventPage() {
             table="event_coaches"
             eventId={event.id}
             userId={userId}
-            canEdit={isEventAdmin || members?.some((m) => m.user_id === userId && m.role === 'secretario') || false}
+            canEdit={can('acreditacion')}
             locked={isLocked}
             fields={COACH_FIELDS}
             aliases={COACH_ALIASES}
@@ -736,7 +809,7 @@ export default function EventPage() {
             supabase={supabase}
             eventId={event.id}
             userId={userId}
-            canEdit={isCheckinStaff}
+            canEdit={can('acreditacion')}
             locked={isLocked}
           />
 
@@ -744,7 +817,7 @@ export default function EventPage() {
             supabase={supabase}
             eventId={event.id}
             userId={userId}
-            canEdit={isCheckinStaff}
+            canEdit={can('checkin')}
             locked={isLocked}
           />
         </>

@@ -78,6 +78,9 @@ const ORG_TYPES: Record<string, string> = {
   club: 'Club',
   federacion: 'Federación',
   asociacion: 'Asociación',
+  empresa: 'Empresa',
+  equipo: 'Equipo de entrenamiento',
+  otro: 'Otro',
 }
 
 function extractInviteToken(input: string): string | null {
@@ -128,6 +131,7 @@ export default function PersonalPage() {
   const [expectedParticipants, setExpectedParticipants] = useState('')
   const [numRaceCourses, setNumRaceCourses] = useState('')
   const [creatingEvent, setCreatingEvent] = useState(false)
+  const [eventOrgId, setEventOrgId] = useState('')
   const [joinEventCode, setJoinEventCode] = useState('')
   const [arsRate, setArsRate] = useState<OfficialRate | null>(null)
 
@@ -292,16 +296,24 @@ export default function PersonalPage() {
   const previewDays = eventDays(eventStart || null, eventEnd || null)
   const previewBudgetUsd = eventBudgetUsd(previewDays, Number(expectedParticipants) || 0, Number(numRaceCourses) || 0)
 
+  // Todo evento es de una organización (migración 056): solo se puede crear
+  // a nombre de una donde el usuario es admin.
+  const adminOrgs = memberships.filter((m) => m.role === 'admin')
+
   async function handleCreateEvent(e: React.FormEvent) {
     e.preventDefault()
     setErrorMsg(null)
+    if (adminOrgs.length === 0) {
+      setErrorMsg('Para crear un evento, primero creá una organización (club, federación, empresa…).')
+      return
+    }
     setCreatingEvent(true)
     const { data, error } = await kalai.rpc('create_event', {
       p_name: eventName,
       p_description: eventDescription.trim() || null,
       p_start_date: eventStart || null,
       p_end_date: eventEnd || null,
-      p_organization_id: null,
+      p_organization_id: eventOrgId || adminOrgs[0]?.organization_id,
       p_venue_name: venueName.trim() || null,
       p_venue_address: venueAddress.trim() || null,
       p_venue_city: venueCity.trim() || null,
@@ -596,8 +608,29 @@ export default function PersonalPage() {
           </>
         )}
 
-        {showCreateEvent && (
+        {showCreateEvent && adminOrgs.length === 0 && (
+          <div className="subtitle" style={{ marginTop: 8 }}>
+            Todo evento es de una organización. Primero creá la tuya (club, federación, empresa…) en la sección
+            Organizaciones y después creá el evento a su nombre.
+          </div>
+        )}
+
+        {showCreateEvent && adminOrgs.length > 0 && (
           <form onSubmit={handleCreateEvent} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
+            <div>
+              <div className="label">Organización</div>
+              <select
+                className="select"
+                value={eventOrgId || adminOrgs[0].organization_id}
+                onChange={(e) => setEventOrgId(e.target.value)}
+              >
+                {adminOrgs.map((m) => (
+                  <option key={m.organization_id} value={m.organization_id}>
+                    {m.organizations?.name ?? 'Organización'}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div>
               <div className="label">Nombre</div>
               <input className="input" value={eventName} onChange={(e) => setEventName(e.target.value)} required />
