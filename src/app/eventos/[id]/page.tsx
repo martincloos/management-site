@@ -4,13 +4,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase, kalai } from '@/lib/supabase'
-import {
-  EVENT_ROLE_LABELS,
-  EVENT_INVITABLE_ROLES,
-  EVENT_PERMISSIONS,
-  EVENT_PERMISSION_LABELS,
-  type EventPermission,
-} from '@/lib/roles'
+import { EVENT_ROLE_LABELS, EVENT_INVITABLE_ROLES, EVENT_ACCESS, type EventSection } from '@/lib/roles'
 import {
   daysUntil,
   eventBudgetUsd,
@@ -58,7 +52,6 @@ interface MemberRow {
   role: string
   user_id: string
   email: string
-  permissions: EventPermission[]
 }
 
 interface InvitationRow {
@@ -66,7 +59,6 @@ interface InvitationRow {
   email: string
   role: string
   token: string
-  permissions: EventPermission[]
 }
 
 type GateState = 'loading' | 'signedOut' | 'notFound' | 'ready'
@@ -103,8 +95,7 @@ export default function EventPage() {
   const [adminSection, setAdminSection] = useState<AdminSection>('checkin')
 
   const [inviteEmail, setInviteEmail] = useState('')
-  const [inviteRole, setInviteRole] = useState('staff')
-  const [invitePerms, setInvitePerms] = useState<EventPermission[]>([...EVENT_PERMISSIONS])
+  const [inviteRole, setInviteRole] = useState('secretario')
   const [saving, setSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null)
@@ -112,14 +103,14 @@ export default function EventPage() {
   const [copiedInviteId, setCopiedInviteId] = useState<string | null>(null)
 
   const isFounder = !!event && event.created_by === userId
-  const isEventAdmin = isFounder || isOrgAdmin
-  // Permisos por sección (migración 056): el admin de la organización (o
-  // quien creó el evento) puede todo; el staff, solo sus secciones.
+  // Qué ve y qué toca cada rol (lib/roles.ts). El admin de la organización y
+  // quien creó el evento son administradores generales.
   const myMembership = members?.find((m) => m.user_id === userId)
-  const isStaff = isEventAdmin || myMembership?.role === 'staff'
-  const can = (p: EventPermission) =>
-    isEventAdmin || (myMembership?.role === 'staff' && myMembership.permissions.includes(p))
-
+  const myRole = isFounder || isOrgAdmin ? 'admin' : (myMembership?.role ?? '')
+  const isEventAdmin = myRole === 'admin'
+  const access = EVENT_ACCESS[myRole]
+  const isStaff = !!access
+  const can = (section: EventSection) => !!access?.edits.includes(section)
   const days = event ? eventDays(event.start_date, event.end_date) : 1
   const budgetUsd = event ? eventBudgetUsd(days, event.expected_participants ?? 0, event.num_race_courses ?? 0) : 0
   const daysToStart = event ? daysUntil(event.start_date) : null
@@ -185,10 +176,7 @@ export default function EventPage() {
       setIsOrgAdmin(false)
     }
 
-    const { data: memberRows } = await kalai
-      .from('event_memberships')
-      .select('role, user_id, permissions')
-      .eq('event_id', eventId)
+    const { data: memberRows } = await kalai.from('event_memberships').select('role, user_id').eq('event_id', eventId)
 
     const memberIds = (memberRows ?? []).map((m) => m.user_id)
     const { data: profileRows } = memberIds.length
@@ -201,13 +189,12 @@ export default function EventPage() {
         role: m.role,
         user_id: m.user_id,
         email: emailById.get(m.user_id) ?? m.user_id,
-        permissions: (m.permissions ?? []) as EventPermission[],
       })),
     )
 
     const { data: inviteRows } = await kalai
       .from('invitations')
-      .select('id, email, role, status, token, permissions')
+      .select('id, email, role, status, token')
       .eq('event_id', eventId)
       .eq('status', 'pending')
       .order('created_at', { ascending: false })
@@ -276,7 +263,6 @@ export default function EventPage() {
       organization_id: event.organization_id,
       email: inviteEmail.trim().toLowerCase(),
       role: inviteRole,
-      permissions: inviteRole === 'staff' ? invitePerms : [],
       invited_by: userId,
     })
     setSaving(false)
@@ -293,27 +279,9 @@ export default function EventPage() {
     setErrorMsg(null)
     const { error } = await kalai
       .from('event_memberships')
-      .update(role === 'staff' ? { role } : { role, permissions: [] })
+      .update({ role })
       .eq('event_id', event.id)
       .eq('user_id', memberUserId)
-    if (error) {
-      setErrorMsg(error.message)
-      return
-    }
-    await loadEvent(event.id, userId)
-  }
-
-  async function handleTogglePermission(member: MemberRow, permission: EventPermission) {
-    if (!event || !userId) return
-    setErrorMsg(null)
-    const permissions = member.permissions.includes(permission)
-      ? member.permissions.filter((p) => p !== permission)
-      : [...member.permissions, permission]
-    const { error } = await kalai
-      .from('event_memberships')
-      .update({ permissions })
-      .eq('event_id', event.id)
-      .eq('user_id', member.user_id)
     if (error) {
       setErrorMsg(error.message)
       return
@@ -412,25 +380,30 @@ export default function EventPage() {
 
   const range = formatDateRange(event.start_date, event.end_date)
   const place = [event.venue_name, event.venue_city].filter(Boolean).join(', ')
-  const staffCount = (members ?? []).filter((m) => m.role === 'staff').length
+  const staffCount = (members ?? []).filter((m) => EVENT_ACCESS[m.role]).length
+  // Los entrenadores no tienen acceso al panel: no van en la lista de personas.
+  const people = (members ?? []).filter((m) => m.role !== 'entrenador')
   const coachUsers = (members ?? []).filter((m) => m.role === 'entrenador').length
 
   const tabs = [
     { id: 'resumen', label: 'Resumen' },
     ...(isStaff ? [{ id: 'administracion', label: 'Administración' }] : []),
-    { id: 'roles', label: 'Roles y usuarios' },
-    { id: 'jueces', label: 'Jueces', soon: true },
-    { id: 'notice', label: 'Notice board', soon: true },
+    ...(isEventAdmin ? [{ id: 'roles', label: 'Roles y usuarios' }] : []),
+    ...(access?.jueces ? [{ id: 'jueces', label: 'Jueces', soon: true }] : []),
+    ...(access?.notice ? [{ id: 'notice', label: 'Notice board', soon: true }] : []),
     ...(isEventAdmin ? [{ id: 'configuracion', label: 'Configuración' }] : []),
   ]
 
-  const adminSections: { id: AdminSection; label: string; soon?: boolean }[] = [
+  const allSections: { id: AdminSection; label: string; soon?: boolean }[] = [
     { id: 'checkin', label: 'Check-in' },
     { id: 'acreditacion', label: 'Acreditación' },
     { id: 'inscriptos', label: 'Inscriptos' },
     { id: 'entrenadores', label: 'Entrenadores' },
     { id: 'cambios', label: 'Cambios de inscripción', soon: true },
   ]
+  const adminSections = allSections.filter((a) => access?.sections.includes(a.id))
+  // La sección elegida, o la primera que este rol puede ver.
+  const section = adminSections.some((a) => a.id === adminSection) ? adminSection : adminSections[0]?.id
 
   return (
     <div className="dash">
@@ -585,7 +558,7 @@ export default function EventPage() {
                 <button
                   key={a.id}
                   type="button"
-                  className={`sideNavItem${adminSection === a.id ? ' sideNavActive' : ''}${a.soon ? ' sideNavSoon' : ''}`}
+                  className={`sideNavItem${section === a.id ? ' sideNavActive' : ''}${a.soon ? ' sideNavSoon' : ''}`}
                   onClick={() => setAdminSection(a.id)}
                 >
                   {a.label}
@@ -593,7 +566,7 @@ export default function EventPage() {
               ))}
             </nav>
             <div className="panelStack">
-              {adminSection === 'checkin' && (
+              {section === 'checkin' && (
                 <CheckinControl
                   eventId={event.id}
                   startDate={event.start_date}
@@ -603,30 +576,30 @@ export default function EventPage() {
                   locked={isLocked}
                 />
               )}
-              {adminSection === 'acreditacion' && (
+              {section === 'acreditacion' && (
                 <Acreditacion eventId={event.id} userId={userId} canEdit={can('acreditacion')} locked={isLocked} />
               )}
-              {adminSection === 'inscriptos' && (
+              {section === 'inscriptos' && (
                 <EventList
                   kind="entrants"
                   eventId={event.id}
                   userId={userId}
-                  canEdit={can('inscriptos') || can('acreditacion')}
+                  canEdit={can('inscriptos')}
                   locked={isLocked}
                   onCountChange={setEntrantsCount}
                 />
               )}
-              {adminSection === 'entrenadores' && (
+              {section === 'entrenadores' && (
                 <EventList
                   kind="coaches"
                   eventId={event.id}
                   userId={userId}
-                  canEdit={can('acreditacion')}
+                  canEdit={can('entrenadores')}
                   locked={isLocked}
                   onCountChange={setCoachesCount}
                 />
               )}
-              {adminSection === 'cambios' && (
+              {section === 'cambios' && (
                 <Soon
                   title="Cambios de inscripción"
                   items={[
@@ -640,21 +613,21 @@ export default function EventPage() {
         </div>
       )}
 
-      {tab === 'roles' && (
+      {tab === 'roles' && isEventAdmin && (
         <div className="tabPanel">
           <div className="split">
             <div className="card">
               <div className="sectionTitle">Personas con acceso</div>
               <div className="subtitle">
-                Los admins de {event.organizations?.name ?? 'la organización'} manejan todo el evento. Al staff se le
-                eligen las secciones; los entrenadores hacen el check-in de sus barcos desde Coach Data.
+                Los admins de {event.organizations?.name ?? 'la organización'} son administradores generales del evento.
+                Los entrenadores no se invitan acá: entran desde Acreditación y usan Coach Data.
               </div>
               <div className="memberRow">
                 <span>{founderEmail}</span>
                 <span className="badge">Creó el evento</span>
               </div>
-              {members && members.length > 0 ? (
-                members.map((m) => {
+              {people.length > 0 ? (
+                people.map((m) => {
                   const expanded = expandedMemberId === m.user_id
                   return (
                     <div key={m.user_id} style={{ borderBottom: '1px solid var(--k-line)' }}>
@@ -664,12 +637,7 @@ export default function EventPage() {
                         onClick={() => isEventAdmin && setExpandedMemberId(expanded ? null : m.user_id)}
                       >
                         <span>{m.email}</span>
-                        <span className="badge">
-                          {EVENT_ROLE_LABELS[m.role] ?? m.role}
-                          {m.role === 'staff' &&
-                            m.permissions.length > 0 &&
-                            ` · ${m.permissions.map((p) => EVENT_PERMISSION_LABELS[p]).join(', ')}`}
-                        </span>
+                        <span className="badge">{EVENT_ROLE_LABELS[m.role] ?? m.role}</span>
                       </div>
                       {isEventAdmin && expanded && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 16 }}>
@@ -680,28 +648,14 @@ export default function EventPage() {
                               value={m.role}
                               onChange={(e) => handleChangeRole(m.user_id, e.target.value)}
                             >
-                              {Object.entries(EVENT_ROLE_LABELS).map(([value, label]) => (
+                              {EVENT_INVITABLE_ROLES.map((value) => (
                                 <option key={value} value={value}>
-                                  {label}
+                                  {EVENT_ROLE_LABELS[value]}
                                 </option>
                               ))}
                             </select>
                           </div>
-                          {m.role === 'staff' && (
-                            <div>
-                              <div className="label">Secciones</div>
-                              {EVENT_PERMISSIONS.map((p) => (
-                                <label key={p} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                                  <input
-                                    type="checkbox"
-                                    checked={m.permissions.includes(p)}
-                                    onChange={() => handleTogglePermission(m, p)}
-                                  />
-                                  {EVENT_PERMISSION_LABELS[p]}
-                                </label>
-                              ))}
-                            </div>
-                          )}
+                          <div className="subtitle">{EVENT_ACCESS[m.role]?.detail}</div>
                           {errorMsg && <div className="error">{errorMsg}</div>}
                           <button className="button buttonSecondary" onClick={() => handleRemoveMember(m.user_id)}>
                             Quitar del evento
@@ -712,7 +666,7 @@ export default function EventPage() {
                   )
                 })
               ) : (
-                <div className="subtitle">Todavía no hay staff, entrenadores ni oficiales de regata.</div>
+                <div className="subtitle">Todavía no invitaste a nadie.</div>
               )}
 
               {invitations && invitations.length > 0 && (
@@ -728,12 +682,7 @@ export default function EventPage() {
                           onClick={() => setExpandedInviteId(expanded ? null : inv.id)}
                         >
                           <span>{inv.email}</span>
-                          <span className="badge">
-                            {EVENT_ROLE_LABELS[inv.role] ?? inv.role}
-                            {inv.role === 'staff' &&
-                              inv.permissions?.length > 0 &&
-                              ` · ${inv.permissions.map((p) => EVENT_PERMISSION_LABELS[p]).join(', ')}`}
-                          </span>
+                          <span className="badge">{EVENT_ROLE_LABELS[inv.role] ?? inv.role}</span>
                         </div>
                         {expanded && (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 16 }}>
@@ -788,23 +737,7 @@ export default function EventPage() {
                     ))}
                   </select>
                 </div>
-                {inviteRole === 'staff' && (
-                  <div>
-                    <div className="label">Secciones a las que accede</div>
-                    {EVENT_PERMISSIONS.map((p) => (
-                      <label key={p} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                        <input
-                          type="checkbox"
-                          checked={invitePerms.includes(p)}
-                          onChange={() =>
-                            setInvitePerms((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]))
-                          }
-                        />
-                        {EVENT_PERMISSION_LABELS[p]}
-                      </label>
-                    ))}
-                  </div>
-                )}
+                <div className="subtitle">{EVENT_ACCESS[inviteRole]?.detail}</div>
                 {errorMsg && <div className="error">{errorMsg}</div>}
                 <button className="button" type="submit" disabled={saving}>
                   {saving ? 'Invitando…' : 'Invitar'}
@@ -815,7 +748,7 @@ export default function EventPage() {
         </div>
       )}
 
-      {tab === 'jueces' && (
+      {tab === 'jueces' && access?.jueces && (
         <div className="tabPanel">
           <Soon
             title="Jueces"
@@ -824,7 +757,7 @@ export default function EventPage() {
         </div>
       )}
 
-      {tab === 'notice' && (
+      {tab === 'notice' && access?.notice && (
         <div className="tabPanel">
           <Soon
             title="Notice board"
