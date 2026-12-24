@@ -15,6 +15,12 @@ Pestaña Equipos en la organización, página `/equipos/[id]` (calendario semana
 con repetición y asistencia, alumnos con ficha y CSV, entrenadores invitados
 por mail) y "Tus equipos" en Mi cuenta. Base: migración 067 de Coach Data.
 
+Sumado el mismo día (fases 3 a 6, migración 068): pestaña Plan (temporada,
+semana, copiar semana, biblioteca de ejercicios), plan del día dentro de cada
+actividad, quién va y autorizaciones en regatas y viajes, ficha de progreso
+del alumno (evaluación, objetivos, resultados, informe para imprimir) y
+pestaña Material (asignación con historia y roturas).
+
 ## 2026-12-23 — Mails automáticos, sin entrenador y check-in desde la oficina
 
 - **Mails** (`lib/mail.ts`, Resend): "Acreditar" manda la invitación al entrenador en el mismo paso; las invitaciones de organización y de evento salen al crearlas y se pueden reenviar. ⚠️ Falta `RESEND_API_KEY` en Vercel: sin ella la pantalla muestra el link para mandarlo a mano.

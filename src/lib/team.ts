@@ -56,6 +56,30 @@ export interface TeamEvent {
   location: string
   notes: string
   series_id: string | null
+  is_key: boolean
+}
+
+export const EVENT_COLUMNS = 'id, kind, title, starts_at, ends_at, location, notes, series_id, is_key'
+
+/** Áreas de la evaluación (salidas, maniobras, velocidad y táctica: esquema de regata de la RYA). */
+export const AREAS = [
+  ['salidas', 'Salidas'],
+  ['cenida', 'Velocidad en ceñida'],
+  ['popa', 'Velocidad en popa y través'],
+  ['maniobras', 'Maniobras'],
+  ['tactica', 'Táctica y estrategia'],
+  ['reglas', 'Reglas'],
+  ['fisico', 'Físico'],
+  ['actitud', 'Actitud y concentración'],
+] as const
+
+export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+export const monday = (d: Date) => addDays(d, -((d.getDay() + 6) % 7))
+export const shortDay = (d: Date) => d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
+/** 'AAAA-MM-DD' → fecha local (new Date('AAAA-MM-DD') sería medianoche UTC). */
+export const fromKey = (key: string) => {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y, m - 1, d)
 }
 
 export const teamDisplayName = (t: Pick<Team, 'name' | 'organization_name' | 'is_personal'>) =>

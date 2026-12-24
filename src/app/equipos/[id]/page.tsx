@@ -8,9 +8,11 @@ import { Tabs, useHashTab } from '@/components/Tabs'
 import Students from '@/components/team/Students'
 import Calendar from '@/components/team/Calendar'
 import Coaches from '@/components/team/Coaches'
+import Plan from '@/components/team/Plan'
+import Gear from '@/components/team/Gear'
 import type { Team } from '@/lib/team'
 
-const TAB_IDS = ['calendario', 'alumnos', 'entrenadores']
+const TAB_IDS = ['calendario', 'plan', 'alumnos', 'material', 'entrenadores']
 
 export default function TeamPage() {
   const router = useRouter()
@@ -68,7 +70,9 @@ export default function TeamPage() {
       <Tabs
         tabs={[
           { id: 'calendario', label: 'Calendario' },
+          { id: 'plan', label: 'Plan' },
           { id: 'alumnos', label: 'Alumnos' },
+          { id: 'material', label: 'Material' },
           { id: 'entrenadores', label: 'Entrenadores' },
         ]}
         active={tab}
@@ -76,7 +80,9 @@ export default function TeamPage() {
       />
       <div className="tabPanel">
         {tab === 'calendario' && <Calendar schoolId={team.id} />}
+        {tab === 'plan' && <Plan schoolId={team.id} />}
         {tab === 'alumnos' && <Students schoolId={team.id} />}
+        {tab === 'material' && <Gear schoolId={team.id} />}
         {tab === 'entrenadores' && <Coaches schoolId={team.id} userId={userId} canRemove={orgAdmin} />}
       </div>
     </div>

@@ -2,8 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { kalai } from '@/lib/supabase'
+import EventPlan from '@/components/team/EventPlan'
+import TripPeople from '@/components/team/TripPeople'
 import {
+  addDays,
   dayKey,
+  EVENT_COLUMNS as COLUMNS,
+  monday,
+  shortDay as short,
   hhmm,
   KIND_LABELS,
   listStudents,
@@ -14,12 +20,6 @@ import {
   type Student,
   type TeamEvent,
 } from '@/lib/team'
-
-const COLUMNS = 'id, kind, title, starts_at, ends_at, location, notes, series_id'
-
-const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
-const monday = (d: Date) => addDays(d, -((d.getDay() + 6) % 7))
-const short = (d: Date) => d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
 
 export default function Calendar({ schoolId }: { schoolId: string }) {
   const [week, setWeek] = useState(() => monday(new Date()))
@@ -154,6 +154,7 @@ function EventForm({
   const [location, setLocation] = useState(event?.location ?? '')
   const [notes, setNotes] = useState(event?.notes ?? '')
   const [repeatUntil, setRepeatUntil] = useState('')
+  const [isKey, setIsKey] = useState(event?.is_key ?? false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const trip = kind === 'viaje' || kind === 'regata'
@@ -163,7 +164,7 @@ function EventForm({
     const start = new Date(`${date}T${from}`)
     const end = new Date(`${trip && lastDate > date ? lastDate : date}T${to}`)
     if (end < start) return setError('El horario de fin es anterior al de inicio.')
-    const base = { school_id: schoolId, kind, title: title.trim(), location: location.trim(), notes: notes.trim() }
+    const base = { school_id: schoolId, kind, title: title.trim(), location: location.trim(), notes: notes.trim(), is_key: trip && isKey }
     const row = (s: Date, f: Date, series_id: string | null) => ({ ...base, starts_at: s.toISOString(), ends_at: f.toISOString(), series_id })
 
     setSaving(true)
@@ -229,6 +230,12 @@ function EventForm({
         <label>
           <span className="label">Repetir cada semana hasta</span>
           <input className="input" type="date" value={repeatUntil} min={date} onChange={(e) => setRepeatUntil(e.target.value)} />
+        </label>
+      )}
+      {trip && (
+        <label className="teamCheck teamWide">
+          <input type="checkbox" checked={isKey} onChange={(e) => setIsKey(e.target.checked)} />
+          Regata o viaje clave de la temporada (se marca en el plan)
         </label>
       )}
       <label className="teamWide">
@@ -324,6 +331,10 @@ function EventDetail({
       </div>
       {event.notes && <p className="teamNotes">{event.notes}</p>}
       {error && <div className="error">{error}</div>}
+      {students && (event.kind === 'regata' || event.kind === 'viaje') && (
+        <TripPeople eventId={event.id} students={students} />
+      )}
+      {!(event.kind === 'regata' || event.kind === 'viaje') && <EventPlan schoolId={schoolId} eventId={event.id} />}
       {students && (
         <>
           <div className="rowBetween teamActions">

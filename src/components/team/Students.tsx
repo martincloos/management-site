@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { kalai } from '@/lib/supabase'
 import { guessFieldMap, parseCsv, parseFlexibleDate, readCsvFile, cleanText } from '@/lib/csv'
 import { attendanceByStudent, dayKey, listStudents, type Attendance, type Contact, type Student } from '@/lib/team'
@@ -220,6 +221,7 @@ export default function Students({ schoolId }: { schoolId: string }) {
                 </button>
                 {openId === s.id && (
                   <StudentForm
+                    schoolId={schoolId}
                     student={s}
                     contact={c}
                     onDone={() => {
@@ -237,7 +239,7 @@ export default function Students({ schoolId }: { schoolId: string }) {
   )
 }
 
-function StudentForm({ student, contact, onDone }: { student: Student; contact: Contact | undefined; onDone: () => void }) {
+function StudentForm({ schoolId, student, contact, onDone }: { schoolId: string; student: Student; contact: Contact | undefined; onDone: () => void }) {
   const [name, setName] = useState(student.name)
   const [sail, setSail] = useState(student.sail_number ?? '')
   const [c, setC] = useState<Omit<Contact, 'student_id'>>(contact ?? EMPTY)
@@ -307,6 +309,7 @@ function StudentForm({ student, contact, onDone }: { student: Student; contact: 
       {error && <div className="error teamWide">{error}</div>}
       <div className="teamActions teamWide">
         <button className="button" type="submit" disabled={saving}>{saving ? 'Guardando…' : 'Guardar'}</button>
+        <Link className="link" href={`/equipos/${schoolId}/alumnos/${student.id}`}>Ver progreso</Link>
         <button className="link" type="button" onClick={archive}>Sacar del equipo</button>
       </div>
     </form>
