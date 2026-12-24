@@ -9,6 +9,12 @@ decisiones propias de esta app (código, deploy, diseño).
 
 ---
 
+## 2026-12-24 — Equipos: alumnos, calendario y asistencia (PLAN-CLUBES.md, fase 1)
+
+Pestaña Equipos en la organización, página `/equipos/[id]` (calendario semanal
+con repetición y asistencia, alumnos con ficha y CSV, entrenadores invitados
+por mail) y "Tus equipos" en Mi cuenta. Base: migración 067 de Coach Data.
+
 ## 2026-12-23 — Mails automáticos, sin entrenador y check-in desde la oficina
 
 - **Mails** (`lib/mail.ts`, Resend): "Acreditar" manda la invitación al entrenador en el mismo paso; las invitaciones de organización y de evento salen al crearlas y se pueden reenviar. ⚠️ Falta `RESEND_API_KEY` en Vercel: sin ella la pantalla muestra el link para mandarlo a mano.

@@ -9,6 +9,7 @@ import { isEventFinished } from '@/lib/budget'
 import { formatDateRange, daysFromToday } from '@/lib/dates'
 import { ROLE_LABELS, EVENT_ROLE_LABELS } from '@/lib/roles'
 import { PRICES, PRODUCT_LABELS, type BillingCycle, type ProductId } from '@/lib/plans'
+import TeamList from '@/components/team/TeamList'
 import { EntityLogo } from '@/components/EntityLogo'
 
 interface Membership {
@@ -446,6 +447,8 @@ export default function HomePage() {
 
       <div className="split">
         <div className="panelStack">
+          <TeamList />
+
           <section>
             <div className="listTitle">
               <div className="sectionTitle">Tus organizaciones</div>

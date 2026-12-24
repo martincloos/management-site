@@ -1263,3 +1263,75 @@ a.link {
 .selfCard { display: flex; flex-direction: column; gap: 8px; }
 .selfButton { min-height: 56px; font-size: 18px; width: 100%; }
 .selfDone { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ─── Equipos ─────────────────────────────────────────────────────────── */
+.teamAdd { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.teamAdd .input { flex: 1 1 200px; width: auto; }
+.teamAdd label.button { display: inline-flex; align-items: center; }
+.teamActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rowBetween.teamActions { justify-content: space-between; }
+.teamList { display: flex; flex-direction: column; border-top: 2px solid var(--k-ink); }
+.teamItem { border-bottom: 1px solid var(--k-line); }
+.teamRow {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.4fr) 56px;
+  gap: 4px 16px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.teamList > .teamRow { border-bottom: 1px solid var(--k-line); }
+.teamRow:hover .teamName { color: var(--k-tint); }
+.teamName { font-weight: 700; overflow-wrap: anywhere; }
+.teamSub { font-size: 15px; color: var(--k-dim); }
+.teamWarn { font-size: 15px; font-weight: 600; color: var(--k-boya-ink); }
+.teamNum { font-family: var(--k-font-num); font-size: 20px; font-weight: 700; text-align: right; }
+.teamForm { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; padding-bottom: 20px; }
+.teamWide { grid-column: 1 / -1; }
+textarea.input { font-family: inherit; resize: vertical; }
+.teamPreview { margin: 8px 0 12px; padding-left: 18px; }
+.teamWeek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.teamDay { display: flex; flex-direction: column; gap: 6px; min-height: 160px; padding: 8px; border: 1px solid var(--k-line); border-radius: var(--k-r-m); }
+.teamToday { border: 2px solid var(--k-tint); }
+.teamDayName { font-weight: 700; text-transform: capitalize; }
+.teamEvent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border: none;
+  border-top: 3px solid var(--k-tint);
+  border-radius: var(--k-r-s);
+  background: var(--k-wash);
+  font: inherit;
+  font-size: 14px;
+  color: var(--k-ink);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.teamEvent small { color: var(--k-dim); }
+.teamEvent.kind-regata, .teamEvent.kind-viaje { border-top-color: var(--k-boya-ink); }
+.teamEvent.kind-fisico, .teamEvent.kind-teoria, .teamEvent.kind-otro { border-top-color: var(--k-carta); }
+.teamEventOn { outline: 2px solid var(--k-ink); }
+.teamNotes { white-space: pre-line; margin: 8px 0; }
+.teamAttend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--k-line); }
+.segmented { display: inline-flex; border: 1px solid #8695a6; border-radius: var(--k-r-m); overflow: hidden; }
+.segmented button { min-width: 72px; min-height: 44px; border: none; background: #fff; font: inherit; font-weight: 600; color: var(--k-ink); cursor: pointer; }
+.segmented button + button { border-left: 1px solid #8695a6; }
+.segmented button[aria-pressed='true'] { background: var(--k-tint); color: var(--k-on-tint); }
+
+@media (max-width: 760px) {
+  .teamWeek { grid-template-columns: 1fr; }
+  .teamDay { min-height: 0; }
+  .teamDayEmpty:not(.teamToday) { display: none; }
+  .teamRow { grid-template-columns: minmax(0, 1fr) auto; }
+}

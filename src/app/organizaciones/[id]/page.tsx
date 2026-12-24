@@ -11,6 +11,7 @@ import { EntityLogo } from '@/components/EntityLogo'
 import { Tabs, Soon, useHashTab } from '@/components/Tabs'
 import { requestMail, type MailOutcome } from '@/lib/sendMail.client'
 import MailResult from '@/components/MailResult'
+import TeamList from '@/components/team/TeamList'
 
 interface Organization {
   id: string
@@ -46,7 +47,7 @@ interface EventRow {
   paid: boolean
 }
 
-const ORG_TABS = ['eventos', 'escuelas', 'billing', 'miembros', 'configuracion']
+const ORG_TABS = ['eventos', 'equipos', 'billing', 'miembros', 'configuracion']
 
 type GateState = 'loading' | 'signedOut' | 'notFound' | 'ready'
 
@@ -347,7 +348,7 @@ export default function OrganizationPage() {
 
   const tabs = [
     { id: 'eventos', label: 'Eventos' },
-    { id: 'escuelas', label: 'Escuelas', soon: true },
+    { id: 'equipos', label: 'Equipos' },
     { id: 'billing', label: 'Billing', soon: true },
     { id: 'miembros', label: 'Miembros' },
     ...(isAdmin ? [{ id: 'configuracion', label: 'Configuración' }] : []),
@@ -513,18 +514,9 @@ export default function OrganizationPage() {
         </div>
       )}
 
-      {tab === 'escuelas' && (
+      {tab === 'equipos' && (
         <div className="tabPanel">
-          <Soon
-            title="Escuelas"
-            items={[
-              'Entrenadores de cada escuela, invitados por mail',
-              'Alumnos: lista de la escuela, con contacto y ficha',
-              'Materiales: barcos, velas y gomones, quién usa cada uno y roturas',
-              'Calendario de entrenamientos',
-              'Asistencias, tomadas desde Coach Data',
-            ]}
-          />
+          <TeamList organizationId={org.id} canCreate={isAdmin} />
         </div>
       )}
 
